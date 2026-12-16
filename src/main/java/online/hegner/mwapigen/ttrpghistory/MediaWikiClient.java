@@ -28,18 +28,20 @@ import online.hegner.mwapigen.ttrpghistory.common.HttpTransport;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
 import online.hegner.mwapigen.ttrpghistory.common.PageCache;
 import online.hegner.mwapigen.ttrpghistory.common.PageRef;
+import online.hegner.mwapigen.ttrpghistory.common.PageRefCreator;
 import online.hegner.mwapigen.ttrpghistory.common.PageTitle;
 import online.hegner.mwapigen.ttrpghistory.common.Retry;
 import online.hegner.mwapigen.ttrpghistory.common.RetryStrategy;
 import online.hegner.mwapigen.ttrpghistory.rest.RestClient;
 import online.hegner.mwapigen.ttrpghistory.rest.RestExecutor;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JavaType;
 
 @Slf4j
-public class MediaWikiClient implements Closeable {
+public class MediaWikiClient implements Closeable, PageRefCreator {
 
 	@Getter
 	private final String botname;
@@ -159,27 +161,33 @@ public class MediaWikiClient implements Closeable {
 		return action.page(title);
 	}
 
-	public @Nullable PageRef createPageRef(@Nullable Integer pageid, @Nullable String title) {
+	@Override
+	public PageRef createPageRef(int pageid, @NonNull String title) {
 		return action.createPageRef(pageid, title);
 	}
 
-	public @Nullable PageRef createPageRef(@Nullable Integer pageid, @Nullable PageTitle title) {
+	@Override
+	public PageRef createPageRef(int pageid, @NonNull PageTitle title) {
 		return action.createPageRef(pageid, title);
 	}
 
-	public @Nullable PageRef createPageRef(@Nullable String title) {
+	@Override
+	public PageRef createPageRef(@NonNull String title) {
 		return action.createPageRef(title);
 	}
 
-	public @Nullable PageRef createPageRef(int pageid) {
+	@Override
+	public PageRef createPageRef(int pageid) {
 		return action.createPageRef(pageid);
 	}
 
-	public @Nullable PageRef createPageRef(@Nullable PageTitle title) {
+	@Override
+	public PageRef createPageRef(@NonNull PageTitle title) {
 		return action.createPageRef(title);
 	}
 
-	public @Nullable PageRef createPageRef(NS ns, @Nullable String name) {
+	@Override
+	public PageRef createPageRef(@NonNull NS ns, @NonNull String name) {
 		return action.createPageRef(ns, name);
 	}
 
