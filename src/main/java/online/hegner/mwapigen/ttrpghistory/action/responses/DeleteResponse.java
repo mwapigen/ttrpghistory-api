@@ -3,11 +3,12 @@ package online.hegner.mwapigen.ttrpghistory.action.responses;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 
-import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
-import online.hegner.mwapigen.ttrpghistory.common.ContainsPageRef;
-import online.hegner.mwapigen.ttrpghistory.common.PageRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageTitle;
+import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,17 +22,30 @@ import lombok.ToString;
 @Setter
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class DeleteResponse extends AnyJson implements ApiResponse, ContainsPageRef {
+public class DeleteResponse extends AnyJson implements ApiResponse {
 
-	@JsonUnwrapped
-	private @Nullable PageRef page;
+	@Getter(AccessLevel.NONE)
+	@Setter(AccessLevel.NONE)
+	@JsonProperty("title")
+	private PageTitle page;
 	private @Nullable String reason;
 	private @Nullable Long logid;
 	/** true when the deletion was scheduled instead of performed */
 	private @Nullable Boolean scheduled;
 
-	@Override
-	public @Nullable PageRef toPageRef() {
+	/**
+	 * Returns the referenced page.
+	 */
+	@JsonIgnore
+	public PageTitle getPage() {
 		return page;
 	}
+
+	/**
+	 * Sets the referenced page.
+	 */
+	public void setPage(PageTitle page) {
+		this.page = page;
+	}
+
 }

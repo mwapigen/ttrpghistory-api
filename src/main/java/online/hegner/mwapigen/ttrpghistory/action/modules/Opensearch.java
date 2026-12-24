@@ -14,10 +14,12 @@ import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.common.ContainsPageRef;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
 import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.OpensearchFormat;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.OpensearchRedirects;
@@ -32,7 +34,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiOpenSearch.php">includes/Api/ApiOpenSearch.php</a>
  */
-public class Opensearch implements Module, MainActionModule {
+public class Opensearch implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param search Search string.
 	 */
@@ -233,12 +235,12 @@ public class Opensearch implements Module, MainActionModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Opensearch.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Opensearch.this);
 			return value;
 		}

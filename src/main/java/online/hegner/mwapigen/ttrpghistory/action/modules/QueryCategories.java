@@ -14,10 +14,12 @@ import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.common.ContainsPageRef;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
 import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryCategoriesDir;
@@ -41,14 +43,14 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.WatchGenerator.Watc
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQueryCategories.php">includes/Api/ApiQueryCategories.php</a>
  */
 public class QueryCategories
-		implements Module,
-				ImagerotateGeneratorModule,
-				PurgeGeneratorModule,
-				QueryGeneratorModule,
-				QueryPropModule,
-				SetnotificationtimestampGeneratorModule,
-				TemplatedataGeneratorModule,
-				WatchGeneratorModule {
+		implements Module<ApiResponse>,
+				ImagerotateGeneratorModule<ApiResponse>,
+				PurgeGeneratorModule<ApiResponse>,
+				QueryGeneratorModule<ApiResponse>,
+				QueryPropModule<ApiResponse>,
+				SetnotificationtimestampGeneratorModule<ApiResponse>,
+				TemplatedataGeneratorModule<ApiResponse>,
+				WatchGeneratorModule<ApiResponse> {
 	public static QueryCategories create() {
 		return new QueryCategories();
 	}
@@ -287,12 +289,12 @@ public class QueryCategories
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(QueryCategories.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(QueryCategories.this);
 			return value;
 		}

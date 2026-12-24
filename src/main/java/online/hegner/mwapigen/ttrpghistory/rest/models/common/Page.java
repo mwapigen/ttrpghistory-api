@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageTitle;
 
 /** the page the revision belongs to */
 @Getter
@@ -22,11 +25,11 @@ import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Page extends AnyJson {
 	/** the page ID */
-	private @Nullable Long id;
+	private PageId id;
 
 	/** the page title in URL form (unencoded) */
-	private @Nullable String key;
+	private PageTitle key;
 
 	/** the page title in human readable form */
-	private @Nullable String title;
+	private PageTitle title;
 }

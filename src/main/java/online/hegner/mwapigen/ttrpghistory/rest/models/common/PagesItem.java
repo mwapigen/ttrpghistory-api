@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -21,24 +24,24 @@ import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class PagesItem extends AnyJson {
 	/** Short summary of the page topic or null if no summary exists. */
-	private @Nullable String description;
+	private String description;
 
 	/** Excerpt of the page content matching the search query */
-	private @Nullable String excerpt;
+	private String excerpt;
 
 	/** Page identifier */
-	private @Nullable Long id;
+	private PageId id;
 
 	/** Page title in URL-friendly format */
-	private @Nullable String key;
+	private PageTitle key;
 
 	/** The title of a page redirection from, if applicable, or null */
 	@JsonProperty("matched_title")
-	private @Nullable String matchedTitle;
+	private PageTitle matchedTitle;
 
 	/** Information about the thumbnail image for the page, or null if no thumbnail exists. */
-	private @Nullable PagesItemThumbnail thumbnail;
+	private PagesItemThumbnail thumbnail;
 
 	/** Page title in reading-friendly format */
-	private @Nullable String title;
+	private PageTitle title;
 }

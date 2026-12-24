@@ -14,16 +14,18 @@ import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.common.ContainsPageRef;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
 import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryList.QueryListModule;
 
 /** List number of edits of given users. */
-public class QueryEditcount implements Module, QueryListModule {
+public class QueryEditcount implements Module<ApiResponse>, QueryListModule<ApiResponse> {
 	/**
 	 * @param user The users to retrieve number of edits for.
 	 */
@@ -131,12 +133,12 @@ public class QueryEditcount implements Module, QueryListModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(QueryEditcount.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(QueryEditcount.this);
 			return value;
 		}

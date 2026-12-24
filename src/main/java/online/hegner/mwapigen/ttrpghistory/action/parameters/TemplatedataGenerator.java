@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -86,21 +87,22 @@ public enum TemplatedataGenerator {
 	WATCHLIST("watchlist", QueryWatchlist.class, Site.SET_ALL),
 	WATCHLISTRAW("watchlistraw", QueryWatchlistraw.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends TemplatedataGeneratorModule> type;
+	private final Class<? extends TemplatedataGeneratorModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface TemplatedataGeneratorModule extends Module {}
+	public static interface TemplatedataGeneratorModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
 	public static class TemplatedataGeneratorSubmodule
-			extends Submodule<TemplatedataGenerator, TemplatedataGeneratorModule> {
+			extends Submodule<TemplatedataGenerator, TemplatedataGeneratorModule<?>> {
 		public TemplatedataGeneratorSubmodule(
-				TemplatedataGenerator k, TemplatedataGeneratorModule v) {
+				TemplatedataGenerator k, TemplatedataGeneratorModule<?> v) {
 			super(k, v);
 		}
 	}
 
 	public static TemplatedataGeneratorSubmodule createSubmodule(
-			TemplatedataGeneratorModule module) {
+			TemplatedataGeneratorModule<?> module) {
 		return new TemplatedataGeneratorSubmodule(
 				switch (module) {
 					case QueryAllcategories g -> ALLCATEGORIES;
@@ -145,7 +147,7 @@ public enum TemplatedataGenerator {
 	}
 
 	public static List<TemplatedataGeneratorSubmodule> createSubmodule(
-			TemplatedataGeneratorModule... modules) {
+			TemplatedataGeneratorModule<?>... modules) {
 		var result = new ArrayList<TemplatedataGeneratorSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

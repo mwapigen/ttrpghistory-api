@@ -14,12 +14,12 @@ import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.common.ContainsPageRef;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
 import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.action.responses.UserrightsResponse;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.ResponseAction;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
 
@@ -33,7 +33,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiUserrights.php">includes/Api/ApiUserrights.php</a>
  */
 public class Userrights
-		implements Module, TokenModule, MainActionModule, ResponseAction<UserrightsResponse> {
+		implements Module<UserrightsResponse>, TokenModule, MainActionModule<UserrightsResponse> {
 	public static Userrights create() {
 		return new Userrights();
 	}
@@ -347,12 +347,12 @@ public class Userrights
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Userrights.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Userrights.this);
 			return value;
 		}

@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageTitle;
 
 /** Media links for the page */
 @Getter
@@ -22,5 +25,5 @@ import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetV1PageTitleLinksMediaResponse extends AnyJson {
 	/** Array of media used on the page */
-	private @Nullable List<GetV1PageTitleLinksMediaResponseFilesItem> files;
+	private List<GetV1PageTitleLinksMediaResponseFilesItem> files;
 }

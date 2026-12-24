@@ -14,10 +14,12 @@ import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.common.ContainsPageRef;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
 import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryImageusageDir;
@@ -40,22 +42,22 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.WatchGenerator.Watc
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQueryBacklinks.php">includes/Api/ApiQueryBacklinks.php</a>
  */
 public class QueryImageusage
-		implements Module,
-				ImagerotateGeneratorModule,
-				PurgeGeneratorModule,
-				QueryGeneratorModule,
-				QueryListModule,
-				SetnotificationtimestampGeneratorModule,
-				TemplatedataGeneratorModule,
-				WatchGeneratorModule {
+		implements Module<ApiResponse>,
+				ImagerotateGeneratorModule<ApiResponse>,
+				PurgeGeneratorModule<ApiResponse>,
+				QueryGeneratorModule<ApiResponse>,
+				QueryListModule<ApiResponse>,
+				SetnotificationtimestampGeneratorModule<ApiResponse>,
+				TemplatedataGeneratorModule<ApiResponse>,
+				WatchGeneratorModule<ApiResponse> {
 	/**
 	 * @param title Title to search. Cannot be used together with iupageid.
 	 */
-	public static QueryImageusage create(@NonNull ContainsPageRef title) {
+	public static QueryImageusage create(@NonNull MWRef title) {
 		return new QueryImageusage(title);
 	}
 
-	private QueryImageusage(@NonNull ContainsPageRef title) {
+	private QueryImageusage(@NonNull MWRef title) {
 		this.title = title;
 	}
 
@@ -65,7 +67,7 @@ public class QueryImageusage
 	private @Nullable List<NS> namespace;
 	private @Nullable Boolean redirect;
 	private @Nullable Integer limitOverride;
-	private ContainsPageRef title;
+	private MWRef title;
 
 	/** The direction in which to list. */
 	public QueryImageusage dir(QueryImageusageDir dir) {
@@ -146,7 +148,7 @@ public class QueryImageusage
 		return this.redirect;
 	}
 
-	public ContainsPageRef getTitle() {
+	public MWRef getTitle() {
 		return this.title;
 	}
 
@@ -235,11 +237,11 @@ public class QueryImageusage
 		{
 			var __page_title = title;
 			if (__page_title != null) {
-				var ref = __page_title.requirePageRef();
-				if (ref.hasId()) {
-					ctx.addParameter("iupageid", ref.getId());
+				var ref = __page_title;
+				if (ref instanceof PageId pageId) {
+					ctx.addParameter("iupageid", pageId.getId());
 				} else {
-					ctx.addParameter("iutitle", __page_title.requirePageTitle().toFullTitle());
+					ctx.addParameter("iutitle", ref.toMWTitle(ctx.api()).toFullTitle());
 				}
 			}
 		}
@@ -290,12 +292,12 @@ public class QueryImageusage
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(QueryImageusage.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(QueryImageusage.this);
 			return value;
 		}

@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.common.PageTitle;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
 import online.hegner.mwapigen.ttrpghistory.rest.RestAction;
 import online.hegner.mwapigen.ttrpghistory.rest.RestRequestContext;
 import online.hegner.mwapigen.ttrpghistory.rest.RestResponseContext;
@@ -27,7 +27,7 @@ public class GetDomainV3PageFormatTitleRevision implements RestAction<Void> {
 	}
 
 	public static GetDomainV3PageFormatTitleRevision create(
-			String domain, String format, PageTitle title, String revision) {
+			String domain, String format, MWRef title, String revision) {
 		return new GetDomainV3PageFormatTitleRevision(
 				domain, format, title.toFullTitle(), revision);
 	}

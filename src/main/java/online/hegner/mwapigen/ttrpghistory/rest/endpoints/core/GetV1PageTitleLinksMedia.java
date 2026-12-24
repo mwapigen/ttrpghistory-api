@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.common.PageTitle;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
 import online.hegner.mwapigen.ttrpghistory.rest.RestAction;
 import online.hegner.mwapigen.ttrpghistory.rest.RestRequestContext;
 import online.hegner.mwapigen.ttrpghistory.rest.RestResponseContext;
@@ -23,7 +23,7 @@ public class GetV1PageTitleLinksMedia implements RestAction<GetV1PageTitleLinksM
 		return new GetV1PageTitleLinksMedia(title);
 	}
 
-	public static GetV1PageTitleLinksMedia create(PageTitle title) {
+	public static GetV1PageTitleLinksMedia create(MWRef title) {
 		return new GetV1PageTitleLinksMedia(title.toFullTitle());
 	}
 

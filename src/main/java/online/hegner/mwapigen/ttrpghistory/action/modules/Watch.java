@@ -14,10 +14,12 @@ import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.common.ContainsPageRef;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
 import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.WatchGenerator;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.WatchGenerator.WatchGeneratorModule;
@@ -33,7 +35,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiWatch.php">includes/Api/ApiWatch.php</a>
  */
-public class Watch implements Module, TokenModule, MainActionModule {
+public class Watch implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	public static Watch create() {
 		return new Watch();
 	}
@@ -58,7 +60,7 @@ public class Watch implements Module, TokenModule, MainActionModule {
 		return this.converttitles;
 	}
 
-	public Watch generator(WatchGeneratorModule generator) {
+	public Watch generator(WatchGeneratorModule<?> generator) {
 		this.generator = WatchGenerator.createSubmodule(generator);
 		return this;
 	}
@@ -293,7 +295,7 @@ public class Watch implements Module, TokenModule, MainActionModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Watch.this);
 			if (generator != null) {
 				generator.getValue().builder().forEachModule(c);
@@ -301,7 +303,7 @@ public class Watch implements Module, TokenModule, MainActionModule {
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Watch.this);
 			if (generator != null) {
 				value = reduce.apply(value, generator.getValue().builder().mapReduce(map, reduce));

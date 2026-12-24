@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -86,19 +87,20 @@ public enum WatchGenerator {
 	WATCHLIST("watchlist", QueryWatchlist.class, Site.SET_ALL),
 	WATCHLISTRAW("watchlistraw", QueryWatchlistraw.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends WatchGeneratorModule> type;
+	private final Class<? extends WatchGeneratorModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface WatchGeneratorModule extends Module {}
+	public static interface WatchGeneratorModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
 	public static class WatchGeneratorSubmodule
-			extends Submodule<WatchGenerator, WatchGeneratorModule> {
-		public WatchGeneratorSubmodule(WatchGenerator k, WatchGeneratorModule v) {
+			extends Submodule<WatchGenerator, WatchGeneratorModule<?>> {
+		public WatchGeneratorSubmodule(WatchGenerator k, WatchGeneratorModule<?> v) {
 			super(k, v);
 		}
 	}
 
-	public static WatchGeneratorSubmodule createSubmodule(WatchGeneratorModule module) {
+	public static WatchGeneratorSubmodule createSubmodule(WatchGeneratorModule<?> module) {
 		return new WatchGeneratorSubmodule(
 				switch (module) {
 					case QueryAllcategories g -> ALLCATEGORIES;
@@ -142,7 +144,8 @@ public enum WatchGenerator {
 				module);
 	}
 
-	public static List<WatchGeneratorSubmodule> createSubmodule(WatchGeneratorModule... modules) {
+	public static List<WatchGeneratorSubmodule> createSubmodule(
+			WatchGeneratorModule<?>... modules) {
 		var result = new ArrayList<WatchGeneratorSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

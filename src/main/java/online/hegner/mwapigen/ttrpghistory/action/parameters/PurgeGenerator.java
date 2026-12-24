@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -86,19 +87,20 @@ public enum PurgeGenerator {
 	WATCHLIST("watchlist", QueryWatchlist.class, Site.SET_ALL),
 	WATCHLISTRAW("watchlistraw", QueryWatchlistraw.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends PurgeGeneratorModule> type;
+	private final Class<? extends PurgeGeneratorModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface PurgeGeneratorModule extends Module {}
+	public static interface PurgeGeneratorModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
 	public static class PurgeGeneratorSubmodule
-			extends Submodule<PurgeGenerator, PurgeGeneratorModule> {
-		public PurgeGeneratorSubmodule(PurgeGenerator k, PurgeGeneratorModule v) {
+			extends Submodule<PurgeGenerator, PurgeGeneratorModule<?>> {
+		public PurgeGeneratorSubmodule(PurgeGenerator k, PurgeGeneratorModule<?> v) {
 			super(k, v);
 		}
 	}
 
-	public static PurgeGeneratorSubmodule createSubmodule(PurgeGeneratorModule module) {
+	public static PurgeGeneratorSubmodule createSubmodule(PurgeGeneratorModule<?> module) {
 		return new PurgeGeneratorSubmodule(
 				switch (module) {
 					case QueryAllcategories g -> ALLCATEGORIES;
@@ -142,7 +144,8 @@ public enum PurgeGenerator {
 				module);
 	}
 
-	public static List<PurgeGeneratorSubmodule> createSubmodule(PurgeGeneratorModule... modules) {
+	public static List<PurgeGeneratorSubmodule> createSubmodule(
+			PurgeGeneratorModule<?>... modules) {
 		var result = new ArrayList<PurgeGeneratorSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

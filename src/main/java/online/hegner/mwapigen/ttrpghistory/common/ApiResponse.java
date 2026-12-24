@@ -7,5 +7,8 @@ package online.hegner.mwapigen.ttrpghistory.common;
  */
 public interface ApiResponse {
 
+	/**
+	 * Validates this response and throws on invalid data.
+	 */
 	public default void validate() {}
 }

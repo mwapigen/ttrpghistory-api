@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -91,18 +92,19 @@ public enum QueryList {
 	WATCHLIST("watchlist", QueryWatchlist.class, Site.SET_ALL),
 	WATCHLISTRAW("watchlistraw", QueryWatchlistraw.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends QueryListModule> type;
+	private final Class<? extends QueryListModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface QueryListModule extends Module {}
+	public static interface QueryListModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
-	public static class QueryListSubmodule extends Submodule<QueryList, QueryListModule> {
-		public QueryListSubmodule(QueryList k, QueryListModule v) {
+	public static class QueryListSubmodule extends Submodule<QueryList, QueryListModule<?>> {
+		public QueryListSubmodule(QueryList k, QueryListModule<?> v) {
 			super(k, v);
 		}
 	}
 
-	public static QueryListSubmodule createSubmodule(QueryListModule module) {
+	public static QueryListSubmodule createSubmodule(QueryListModule<?> module) {
 		return new QueryListSubmodule(
 				switch (module) {
 					case QueryAllcategories g -> ALLCATEGORIES;
@@ -148,7 +150,7 @@ public enum QueryList {
 				module);
 	}
 
-	public static List<QueryListSubmodule> createSubmodule(QueryListModule... modules) {
+	public static List<QueryListSubmodule> createSubmodule(QueryListModule<?>... modules) {
 		var result = new ArrayList<QueryListSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

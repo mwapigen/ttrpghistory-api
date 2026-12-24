@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageTitle;
 
 /** Information about the user who uploaded the file */
 @Getter
@@ -22,8 +25,8 @@ import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class User extends AnyJson {
 	/** User identifier */
-	private @Nullable Long id;
+	private Long id;
 
 	/** Username */
-	private @Nullable String name;
+	private String name;
 }

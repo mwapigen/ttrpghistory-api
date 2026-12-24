@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -86,19 +87,22 @@ public enum ImagerotateGenerator {
 	WATCHLIST("watchlist", QueryWatchlist.class, Site.SET_ALL),
 	WATCHLISTRAW("watchlistraw", QueryWatchlistraw.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends ImagerotateGeneratorModule> type;
+	private final Class<? extends ImagerotateGeneratorModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface ImagerotateGeneratorModule extends Module {}
+	public static interface ImagerotateGeneratorModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
 	public static class ImagerotateGeneratorSubmodule
-			extends Submodule<ImagerotateGenerator, ImagerotateGeneratorModule> {
-		public ImagerotateGeneratorSubmodule(ImagerotateGenerator k, ImagerotateGeneratorModule v) {
+			extends Submodule<ImagerotateGenerator, ImagerotateGeneratorModule<?>> {
+		public ImagerotateGeneratorSubmodule(
+				ImagerotateGenerator k, ImagerotateGeneratorModule<?> v) {
 			super(k, v);
 		}
 	}
 
-	public static ImagerotateGeneratorSubmodule createSubmodule(ImagerotateGeneratorModule module) {
+	public static ImagerotateGeneratorSubmodule createSubmodule(
+			ImagerotateGeneratorModule<?> module) {
 		return new ImagerotateGeneratorSubmodule(
 				switch (module) {
 					case QueryAllcategories g -> ALLCATEGORIES;
@@ -143,7 +147,7 @@ public enum ImagerotateGenerator {
 	}
 
 	public static List<ImagerotateGeneratorSubmodule> createSubmodule(
-			ImagerotateGeneratorModule... modules) {
+			ImagerotateGeneratorModule<?>... modules) {
 		var result = new ArrayList<ImagerotateGeneratorSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

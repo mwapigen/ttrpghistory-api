@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.common.PageTitle;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
 import online.hegner.mwapigen.ttrpghistory.rest.RestAction;
 import online.hegner.mwapigen.ttrpghistory.rest.RestRequestContext;
 import online.hegner.mwapigen.ttrpghistory.rest.RestResponseContext;
@@ -23,7 +23,7 @@ public class GetV1FileTitle implements RestAction<GetV1FileTitleResponse> {
 		return new GetV1FileTitle(title);
 	}
 
-	public static GetV1FileTitle create(PageTitle title) {
+	public static GetV1FileTitle create(MWRef title) {
 		return new GetV1FileTitle(title.toFullTitle());
 	}
 

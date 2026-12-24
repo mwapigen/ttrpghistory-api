@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageTitle;
 
 /** revision meta-data */
 @Getter
@@ -22,28 +25,28 @@ import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class V1RevisionIdResponse extends AnyJson {
 	/** The comment the author associated with the revision */
-	private @Nullable String comment;
+	private String comment;
 
 	@JsonProperty("content_model")
-	private @Nullable String contentModel;
+	private String contentModel;
 
 	/** The difference in size compared to the previous revision. */
-	private @Nullable Long delta;
+	private Long delta;
 
 	/** Revision id */
-	private @Nullable Long id;
+	private Long id;
 
 	/** license information for the revision content */
-	private @Nullable License license;
+	private License license;
 
 	/** Whether the author of the revision conidered it minor. */
-	private @Nullable Boolean minor;
+	private Boolean minor;
 
 	/** the page the revision belongs to */
-	private @Nullable Page page;
+	private Page page;
 
 	/** The size of the revision, in no particular measure. */
-	private @Nullable Long size;
+	private Long size;
 
-	private @Nullable Instant timestamp;
+	private Instant timestamp;
 }

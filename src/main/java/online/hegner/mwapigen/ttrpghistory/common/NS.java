@@ -5,10 +5,10 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.RequiredArgsConstructor;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 import online.hegner.mwapigen.ttrpghistory.Site;
 
 @Getter
@@ -25,27 +25,15 @@ public enum NS {
 			false,
 			"Project:",
 			"Project",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.PF, "PathfinderWiki"),
-							Map.entry(Site.SF, "StarfinderWiki"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.PF, "PathfinderWiki:"),
-							Map.entry(Site.SF, "StarfinderWiki:")))),
+			Site::getProjectNamespace,
+			Site::getProjectNamespacePrefix),
 	PROJECT_TALK(
 			5,
 			true,
 			"Project talk:",
 			"Project talk",
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.PF, "PathfinderWiki talk"),
-							Map.entry(Site.SF, "StarfinderWiki talk"))),
-			new EnumMap<>(
-					Map.ofEntries(
-							Map.entry(Site.PF, "PathfinderWiki talk:"),
-							Map.entry(Site.SF, "StarfinderWiki talk:")))),
+			Site::getProjectTalkNamespace,
+			Site::getProjectTalkNamespacePrefix),
 	FILE(6, false, "File:", "File", null, null),
 	FILE_TALK(7, true, "File talk:", "File talk", null, null),
 	MEDIAWIKI(8, false, "MediaWiki:", "MediaWiki", null, null),
@@ -80,17 +68,21 @@ public enum NS {
 		for (var ns : values()) BY_NAME.putIfAbsent(ns.label.toLowerCase(Locale.ROOT), ns);
 		for (var ns : values()) {
 			if (ns.alternativeLabels == null) continue;
-			for (var alt : ns.alternativeLabels.values())
-				BY_NAME.putIfAbsent(alt.toLowerCase(Locale.ROOT), ns);
+			for (var site : Site.values()) {
+				var alt = ns.alternativeLabels.apply(site);
+				if (alt != null) BY_NAME.putIfAbsent(alt.toLowerCase(Locale.ROOT), ns);
+			}
 		}
+		BY_NAME.putIfAbsent("project", fromId(4));
+		BY_NAME.putIfAbsent("project talk", fromId(5));
 	}
 
 	private final int id;
 	private final boolean talk;
 	private final String prefix;
 	private final String label;
-	private final @Nullable EnumMap<Site, String> alternativeLabels;
-	private final @Nullable EnumMap<Site, String> alternativePrefixes;
+	private final @Nullable Function<Site, String> alternativeLabels;
+	private final @Nullable Function<Site, String> alternativePrefixes;
 
 	@JsonValue
 	public int getJsonValue() {

@@ -170,22 +170,19 @@ public enum MainAction {
 	VEFORALL_PARSOID_UTILS("veforall-parsoid-utils", VeforallParsoidUtils.class, Site.SET_ALL),
 	WATCH("watch", Watch.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends MainActionModule> type;
+	private final Class<? extends MainActionModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface MainActionModule extends Module {}
+	public static interface MainActionModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
-	public static interface ResponseAction<T extends ApiResponse> extends MainActionModule {
-		Class<T> responseType();
-	}
-
-	public static class MainActionSubmodule extends Submodule<MainAction, MainActionModule> {
-		public MainActionSubmodule(MainAction k, MainActionModule v) {
+	public static class MainActionSubmodule extends Submodule<MainAction, MainActionModule<?>> {
+		public MainActionSubmodule(MainAction k, MainActionModule<?> v) {
 			super(k, v);
 		}
 	}
 
-	public static MainActionSubmodule createSubmodule(MainActionModule module) {
+	public static MainActionSubmodule createSubmodule(MainActionModule<?> module) {
 		return new MainActionSubmodule(
 				switch (module) {
 					case Acquiretempusername g -> ACQUIRETEMPUSERNAME;
@@ -267,7 +264,7 @@ public enum MainAction {
 				module);
 	}
 
-	public static List<MainActionSubmodule> createSubmodule(MainActionModule... modules) {
+	public static List<MainActionSubmodule> createSubmodule(MainActionModule<?>... modules) {
 		var result = new ArrayList<MainActionSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));

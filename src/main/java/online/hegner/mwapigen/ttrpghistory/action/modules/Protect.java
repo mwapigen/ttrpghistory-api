@@ -14,10 +14,12 @@ import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.common.ContainsPageRef;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
 import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.ProtectWatchlist;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
@@ -31,7 +33,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiProtect.php">includes/Api/ApiProtect.php</a>
  */
-public class Protect implements Module, TokenModule, MainActionModule {
+public class Protect implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param title Title of the page to (un)protect. Cannot be used together with pageid.
 	 * @param protections List of protection levels, formatted <kbd>action=level</kbd> (e.g.
@@ -39,11 +41,11 @@ public class Protect implements Module, TokenModule, MainActionModule {
 	 *	 action, i.e. no restriction. <strong>Note:</strong> Any actions not listed will have
 	 *	 restrictions removed.
 	 */
-	public static Protect create(@NonNull ContainsPageRef title, @NonNull String protections) {
+	public static Protect create(@NonNull MWRef title, @NonNull String protections) {
 		return new Protect(title, protections);
 	}
 
-	private Protect(@NonNull ContainsPageRef title, @NonNull String protections) {
+	private Protect(@NonNull MWRef title, @NonNull String protections) {
 		this.title = title;
 		this.protections = List.of(protections);
 	}
@@ -55,7 +57,7 @@ public class Protect implements Module, TokenModule, MainActionModule {
 	private @Nullable List<String> tags;
 	private @Nullable String token;
 	private @Nullable ProtectWatchlist watchlist;
-	private ContainsPageRef title;
+	private MWRef title;
 
 	/**
 	 * Enable cascading protection (i.e. protect transcluded templates and images used in this
@@ -166,7 +168,7 @@ public class Protect implements Module, TokenModule, MainActionModule {
 		return this.watchlist;
 	}
 
-	public ContainsPageRef getTitle() {
+	public MWRef getTitle() {
 		return this.title;
 	}
 
@@ -252,11 +254,11 @@ public class Protect implements Module, TokenModule, MainActionModule {
 		{
 			var __page_title = title;
 			if (__page_title != null) {
-				var ref = __page_title.requirePageRef();
-				if (ref.hasId()) {
-					ctx.addParameter("pageid", ref.getId());
+				var ref = __page_title;
+				if (ref instanceof PageId pageId) {
+					ctx.addParameter("pageid", pageId.getId());
 				} else {
-					ctx.addParameter("title", __page_title.requirePageTitle().toFullTitle());
+					ctx.addParameter("title", ref.toMWTitle(ctx.api()).toFullTitle());
 				}
 			}
 		}
@@ -319,12 +321,12 @@ public class Protect implements Module, TokenModule, MainActionModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Protect.this);
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Protect.this);
 			return value;
 		}

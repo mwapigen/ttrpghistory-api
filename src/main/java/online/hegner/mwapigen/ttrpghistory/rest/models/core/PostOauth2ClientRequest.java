@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageTitle;
 
 @Getter
 @Setter
@@ -26,21 +29,21 @@ public class PostOauth2ClientRequest extends AnyJson {
 	@JsonProperty("callback_url")
 	private @Nullable String callbackUrl;
 
-	private @Nullable String description;
-	private @Nullable String email;
+	private String description;
+	private String email;
 
 	@JsonProperty("grant_types")
-	private @Nullable String grantTypes;
+	private String grantTypes;
 
 	@JsonProperty("is_confidential")
-	private @Nullable Boolean isConfidential;
+	private Boolean isConfidential;
 
-	private @Nullable String name;
+	private String name;
 
 	@JsonProperty("owner_only")
 	private @Nullable Boolean ownerOnly;
 
-	private @Nullable String scopes;
+	private String scopes;
 	private @Nullable String version;
 	private @Nullable String wiki;
 }

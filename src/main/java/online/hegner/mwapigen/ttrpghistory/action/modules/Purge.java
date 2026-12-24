@@ -14,10 +14,12 @@ import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.common.ContainsPageRef;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
 import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.PurgeGenerator;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.PurgeGenerator.PurgeGeneratorModule;
@@ -33,7 +35,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiPurge.php">includes/Api/ApiPurge.php</a>
  */
-public class Purge implements Module, MainActionModule {
+public class Purge implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	public static Purge create() {
 		return new Purge();
 	}
@@ -86,7 +88,7 @@ public class Purge implements Module, MainActionModule {
 		return this.forcerecursivelinkupdate;
 	}
 
-	public Purge generator(PurgeGeneratorModule generator) {
+	public Purge generator(PurgeGeneratorModule<?> generator) {
 		this.generator = PurgeGenerator.createSubmodule(generator);
 		return this;
 	}
@@ -303,7 +305,7 @@ public class Purge implements Module, MainActionModule {
 
 	private class Builder extends Module.Builder {
 		@Override
-		public void forEachModule(Consumer<Module> c) {
+		public void forEachModule(Consumer<Module<?>> c) {
 			c.accept(Purge.this);
 			if (generator != null) {
 				generator.getValue().builder().forEachModule(c);
@@ -311,7 +313,7 @@ public class Purge implements Module, MainActionModule {
 		}
 
 		@Override
-		public <T> T mapReduce(Function<Module, T> map, BinaryOperator<T> reduce) {
+		public <T> T mapReduce(Function<Module<?>, T> map, BinaryOperator<T> reduce) {
 			T value = map.apply(Purge.this);
 			if (generator != null) {
 				value = reduce.apply(value, generator.getValue().builder().mapReduce(map, reduce));

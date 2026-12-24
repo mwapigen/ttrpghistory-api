@@ -13,6 +13,9 @@ import lombok.ToString;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
+import online.hegner.mwapigen.ttrpghistory.common.pageref.PageTitle;
 
 /** Page with source (usually wikitext) */
 @Getter
@@ -23,23 +26,23 @@ import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
 public class V1PageResponse extends AnyJson {
 	/** Page content type */
 	@JsonProperty("content_model")
-	private @Nullable String contentModel;
+	private String contentModel;
 
 	/** Page identifier */
-	private @Nullable Long id;
+	private PageId id;
 
 	/** Page title in URL-friendly format */
-	private @Nullable String key;
+	private PageTitle key;
 
 	/** Information about the latest revision */
-	private @Nullable V1PageLatest latest;
+	private V1PageLatest latest;
 
 	/** Information about the wiki's license */
-	private @Nullable License license;
+	private License license;
 
 	/** Latest page content in the format specified by the content_model property */
-	private @Nullable String source;
+	private String source;
 
 	/** Page title */
-	private @Nullable String title;
+	private PageTitle title;
 }

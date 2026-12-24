@@ -8,5 +8,8 @@ import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
  */
 public interface ContinuableResponse<T extends ApiResponse> extends ApiResponse {
 
+	/**
+	 * Merges another continuation batch into this response.
+	 */
 	public void addContinuedResults(T more);
 }

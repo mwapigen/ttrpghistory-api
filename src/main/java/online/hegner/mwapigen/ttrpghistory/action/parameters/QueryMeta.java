@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
+import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -36,18 +37,19 @@ public enum QueryMeta {
 			"unreadnotificationpages", QueryUnreadnotificationpages.class, Site.SET_ALL),
 	USERINFO("userinfo", QueryUserinfo.class, Site.SET_ALL);
 	private final String jsonValue;
-	private final Class<? extends QueryMetaModule> type;
+	private final Class<? extends QueryMetaModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface QueryMetaModule extends Module {}
+	public static interface QueryMetaModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> {}
 
-	public static class QueryMetaSubmodule extends Submodule<QueryMeta, QueryMetaModule> {
-		public QueryMetaSubmodule(QueryMeta k, QueryMetaModule v) {
+	public static class QueryMetaSubmodule extends Submodule<QueryMeta, QueryMetaModule<?>> {
+		public QueryMetaSubmodule(QueryMeta k, QueryMetaModule<?> v) {
 			super(k, v);
 		}
 	}
 
-	public static QueryMetaSubmodule createSubmodule(QueryMetaModule module) {
+	public static QueryMetaSubmodule createSubmodule(QueryMetaModule<?> module) {
 		return new QueryMetaSubmodule(
 				switch (module) {
 					case QueryAllmessages g -> ALLMESSAGES;
@@ -65,7 +67,7 @@ public enum QueryMeta {
 				module);
 	}
 
-	public static List<QueryMetaSubmodule> createSubmodule(QueryMetaModule... modules) {
+	public static List<QueryMetaSubmodule> createSubmodule(QueryMetaModule<?>... modules) {
 		var result = new ArrayList<QueryMetaSubmodule>();
 		for (var v : modules) {
 			result.add(createSubmodule(v));
