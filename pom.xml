@@ -5,7 +5,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>online.hegner.mwapigen</groupId>
 	<artifactId>ttrpghistory-api</artifactId>
-	<version>0.2.0.20261224</version>
+	<version>0.2.0.20261229</version>
 	<packaging>jar</packaging>
 
 	<name>online.hegner.mwapigen:ttrpghistory-api</name>
@@ -47,12 +47,12 @@
 		<dependency>
 			<groupId>tools.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
-			<version>3.3.0</version>
+			<version>3.3.1</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.httpcomponents.client5</groupId>
 			<artifactId>httpclient5</artifactId>
-			<version>5.6.6</version>
+			<version>5.7</version>
 		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>
@@ -233,7 +233,7 @@
 						<extensions>true</extensions>
 						<configuration>
 							<publishingServerId>central</publishingServerId>
-							<deploymentName>ttrpghistory-api-0.2.0.20261224</deploymentName>
+							<deploymentName>ttrpghistory-api-0.2.0.20261229</deploymentName>
 							<autoPublish>true</autoPublish>
 							<waitUntil>published</waitUntil>
 						</configuration>
