@@ -5,7 +5,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>online.hegner.mwapigen</groupId>
 	<artifactId>ttrpghistory-api</artifactId>
-	<version>0.2.0.20261229</version>
+	<version>0.3.0.20270101</version>
 	<packaging>jar</packaging>
 
 	<name>online.hegner.mwapigen:ttrpghistory-api</name>
@@ -233,7 +233,7 @@
 						<extensions>true</extensions>
 						<configuration>
 							<publishingServerId>central</publishingServerId>
-							<deploymentName>ttrpghistory-api-0.2.0.20261229</deploymentName>
+							<deploymentName>ttrpghistory-api-0.3.0.20270101</deploymentName>
 							<autoPublish>true</autoPublish>
 							<waitUntil>published</waitUntil>
 						</configuration>

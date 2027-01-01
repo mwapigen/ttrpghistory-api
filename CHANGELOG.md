@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2027-01-01
+
+### Added
+
+- Added `MWTitle.of(Interwiki, NS, String, String)` and
+  `MWTitle.fromSemanticId(String)` for parsing Semantic MediaWiki object IDs
+  (`TITLE#NAMESPACE_ID#INTERWIKI#HASH`).
+- Generated repositories now include a `.gitignore` ignoring `/target/`,
+  `/.settings`, `.classpath`, and `.project`.
+
+### Changed
+
+- When regenerating in a git repository, `ProjectWriter` now removes only tracked
+  files (via `git ls-files`), preserving `.git`, `config.yaml`, and any files ignored
+  by git (such as `/target/` and Eclipse project metadata).
+- Removed MediaWiki response caching from `.github/workflows/regenerate.yml`
+  so that client regeneration workflows always fetch fresh API schemas and
+  detect upstream MediaWiki changes.
+
 ## [0.2.0] - 2026-12-22
 
 ### Changed
