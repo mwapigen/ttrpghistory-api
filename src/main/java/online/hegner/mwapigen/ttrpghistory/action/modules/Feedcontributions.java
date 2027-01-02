@@ -1,24 +1,14 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.FeedcontributionsFeedformat;
@@ -34,29 +24,35 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiFeedContributions.php">includes/Api/ApiFeedContributions.php</a>
  */
-public class Feedcontributions implements Module<ApiResponse>, MainActionModule<ApiResponse> {
+public final class Feedcontributions implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param user What users to get the contributions for.
 	 */
-	public static Feedcontributions create(@NonNull String user) {
+	public static Feedcontributions create(String user) {
+		if (user == null) {
+			throw new NullPointerException("user is marked non-null but is null");
+		}
 		return new Feedcontributions(user);
 	}
 
-	private Feedcontributions(@NonNull String user) {
+	private Feedcontributions(String user) {
+		if (user == null) {
+			throw new NullPointerException("user is marked non-null but is null");
+		}
 		this.user = user;
 	}
 
-	private @Nullable Boolean deletedonly;
-	private @Nullable FeedcontributionsFeedformat feedformat;
-	private @Nullable Boolean hideminor;
-	private @Nullable Long month;
-	private @Nullable NS namespace;
-	private @Nullable Boolean newonly;
-	private @Nullable Boolean showsizediff;
-	private @Nullable List<FeedcontributionsTagfilter> tagfilter;
-	private @Nullable Boolean toponly;
+	@Nullable private Boolean deletedonly;
+	@Nullable private FeedcontributionsFeedformat feedformat;
+	@Nullable private Boolean hideminor;
+	@Nullable private Long month;
+	@Nullable private NS namespace;
+	@Nullable private Boolean newonly;
+	@Nullable private Boolean showsizediff;
+	@Nullable private List<FeedcontributionsTagfilter> tagfilter;
+	@Nullable private Boolean toponly;
 	private String user;
-	private @Nullable Long year;
+	@Nullable private Long year;
 
 	/** Show only deleted contributions. */
 	public Feedcontributions deletedonly(Boolean deletedonly) {
@@ -65,7 +61,8 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	}
 
 	/** Show only deleted contributions. */
-	public @Nullable Boolean getDeletedonly() {
+	@Nullable
+	public Boolean getDeletedonly() {
 		return this.deletedonly;
 	}
 
@@ -76,7 +73,8 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	}
 
 	/** The format of the feed. */
-	public @Nullable FeedcontributionsFeedformat getFeedformat() {
+	@Nullable
+	public FeedcontributionsFeedformat getFeedformat() {
 		return this.feedformat;
 	}
 
@@ -87,7 +85,8 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	}
 
 	/** Hide minor edits. */
-	public @Nullable Boolean getHideminor() {
+	@Nullable
+	public Boolean getHideminor() {
 		return this.hideminor;
 	}
 
@@ -98,7 +97,8 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	}
 
 	/** From month (and earlier). */
-	public @Nullable Long getMonth() {
+	@Nullable
+	public Long getMonth() {
 		return this.month;
 	}
 
@@ -109,7 +109,8 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	}
 
 	/** Which namespace to filter the contributions by. */
-	public @Nullable NS getNamespace() {
+	@Nullable
+	public NS getNamespace() {
 		return this.namespace;
 	}
 
@@ -120,7 +121,8 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	}
 
 	/** Only show edits that are page creations. */
-	public @Nullable Boolean getNewonly() {
+	@Nullable
+	public Boolean getNewonly() {
 		return this.newonly;
 	}
 
@@ -131,7 +133,8 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	}
 
 	/** Show the size difference between revisions. */
-	public @Nullable Boolean getShowsizediff() {
+	@Nullable
+	public Boolean getShowsizediff() {
 		return this.showsizediff;
 	}
 
@@ -148,7 +151,8 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	}
 
 	/** Filter contributions that have these tags. */
-	public @Nullable List<FeedcontributionsTagfilter> getTagfilter() {
+	@Nullable
+	public List<FeedcontributionsTagfilter> getTagfilter() {
 		return this.tagfilter;
 	}
 
@@ -159,7 +163,8 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	}
 
 	/** Only show edits that are the latest revisions. */
-	public @Nullable Boolean getToponly() {
+	@Nullable
+	public Boolean getToponly() {
 		return this.toponly;
 	}
 
@@ -175,7 +180,8 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	}
 
 	/** From year (and earlier). */
-	public @Nullable Long getYear() {
+	@Nullable
+	public Long getYear() {
 		return this.year;
 	}
 
@@ -350,7 +356,7 @@ public class Feedcontributions implements Module<ApiResponse>, MainActionModule<
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

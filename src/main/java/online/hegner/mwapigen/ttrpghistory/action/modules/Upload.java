@@ -1,24 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.action.responses.UploadResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.UploadWatchlist;
@@ -33,7 +24,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiUpload.php">includes/Api/ApiUpload.php</a>
  */
-public class Upload
+public final class Upload
 		implements Module<UploadResponse>, TokenModule, MainActionModule<UploadResponse> {
 	public static Upload create() {
 		return new Upload();
@@ -488,7 +479,7 @@ public class Upload
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

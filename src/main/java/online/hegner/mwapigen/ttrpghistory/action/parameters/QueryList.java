@@ -1,6 +1,5 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
@@ -8,8 +7,6 @@ import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryAllcategories;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryAlldeletedrevisions;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryAllfileusages;
@@ -50,8 +47,6 @@ import online.hegner.mwapigen.ttrpghistory.action.modules.QueryWatchlist;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryWatchlistraw;
 
 /** Which lists to get. */
-@Getter
-@RequiredArgsConstructor
 public enum QueryList {
 	ALLCATEGORIES("allcategories", QueryAllcategories.class, Site.SET_ALL),
 	ALLDELETEDREVISIONS("alldeletedrevisions", QueryAlldeletedrevisions.class, Site.SET_ALL),
@@ -95,8 +90,46 @@ public enum QueryList {
 	private final Class<? extends QueryListModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface QueryListModule<RESPONSE extends ApiResponse>
-			extends Module<RESPONSE> {}
+	public static sealed interface QueryListModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE>
+			permits QueryAllcategories,
+					QueryAlldeletedrevisions,
+					QueryAllfileusages,
+					QueryAllimages,
+					QueryAlllinks,
+					QueryAllpages,
+					QueryAllredirects,
+					QueryAllrevisions,
+					QueryAlltransclusions,
+					QueryAllusers,
+					QueryBacklinks,
+					QueryBlocks,
+					QueryCategorymembers,
+					QueryEditcount,
+					QueryEmbeddedin,
+					QueryExturlusage,
+					QueryFilearchive,
+					QueryGadgetcategories,
+					QueryGadgets,
+					QueryImageusage,
+					QueryIwbacklinks,
+					QueryLangbacklinks,
+					QueryLinterrors,
+					QueryLogevents,
+					QueryMystashedfiles,
+					QueryPagepropnames,
+					QueryPageswithprop,
+					QueryPrefixsearch,
+					QueryProtectedtitles,
+					QueryQuerypage,
+					QueryRandom,
+					QueryRecentchanges,
+					QuerySearch,
+					QueryTags,
+					QueryUsercontribs,
+					QueryUsers,
+					QueryWatchlist,
+					QueryWatchlistraw {}
 
 	public static class QueryListSubmodule extends Submodule<QueryList, QueryListModule<?>> {
 		public QueryListSubmodule(QueryList k, QueryListModule<?> v) {
@@ -358,5 +391,26 @@ public enum QueryList {
 			set.add(WATCHLISTRAW);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public Class<? extends QueryListModule<?>> getType() {
+		return this.type;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private QueryList(
+			String jsonValue,
+			Class<? extends QueryListModule<?>> type,
+			java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.type = type;
+		this.supportedSites = supportedSites;
 	}
 }

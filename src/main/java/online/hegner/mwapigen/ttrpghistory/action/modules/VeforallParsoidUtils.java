@@ -1,48 +1,54 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.VeforallParsoidUtilsFrom;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.VeforallParsoidUtilsTo;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
 
-/** Convert text back and forth from Wikitext to HTML */
-public class VeforallParsoidUtils implements Module<ApiResponse>, MainActionModule<ApiResponse> {
+/**
+ * Convert text back and forth from Wikitext to HTML
+ *
+ * <p>Extension: VEForAll 0.5.2
+ */
+public final class VeforallParsoidUtils
+		implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param content content to be converted
 	 * @param from 'html' or 'wikitext'
 	 * @param to 'html' or 'wikitext'
 	 */
 	public static VeforallParsoidUtils create(
-			@NonNull String content,
-			@NonNull VeforallParsoidUtilsFrom from,
-			@NonNull VeforallParsoidUtilsTo to) {
+			String content, VeforallParsoidUtilsFrom from, VeforallParsoidUtilsTo to) {
+		if (content == null) {
+			throw new NullPointerException("content is marked non-null but is null");
+		}
+		if (from == null) {
+			throw new NullPointerException("from is marked non-null but is null");
+		}
+		if (to == null) {
+			throw new NullPointerException("to is marked non-null but is null");
+		}
 		return new VeforallParsoidUtils(content, from, to);
 	}
 
 	private VeforallParsoidUtils(
-			@NonNull String content,
-			@NonNull VeforallParsoidUtilsFrom from,
-			@NonNull VeforallParsoidUtilsTo to) {
+			String content, VeforallParsoidUtilsFrom from, VeforallParsoidUtilsTo to) {
+		if (content == null) {
+			throw new NullPointerException("content is marked non-null but is null");
+		}
+		if (from == null) {
+			throw new NullPointerException("from is marked non-null but is null");
+		}
+		if (to == null) {
+			throw new NullPointerException("to is marked non-null but is null");
+		}
 		this.content = content;
 		this.from = from;
 		this.to = to;
@@ -50,8 +56,8 @@ public class VeforallParsoidUtils implements Module<ApiResponse>, MainActionModu
 
 	private String content;
 	private VeforallParsoidUtilsFrom from;
-	private @Nullable Long pageid;
-	private @Nullable String title;
+	@Nullable private Long pageid;
+	@Nullable private String title;
 	private VeforallParsoidUtilsTo to;
 
 	/** content to be converted */
@@ -71,7 +77,8 @@ public class VeforallParsoidUtils implements Module<ApiResponse>, MainActionModu
 	}
 
 	/** page ID of the page holding the content */
-	public @Nullable Long getPageid() {
+	@Nullable
+	public Long getPageid() {
 		return this.pageid;
 	}
 
@@ -82,7 +89,8 @@ public class VeforallParsoidUtils implements Module<ApiResponse>, MainActionModu
 	}
 
 	/** title of the page holding the content */
-	public @Nullable String getTitle() {
+	@Nullable
+	public String getTitle() {
 		return this.title;
 	}
 
@@ -173,7 +181,7 @@ public class VeforallParsoidUtils implements Module<ApiResponse>, MainActionModu
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

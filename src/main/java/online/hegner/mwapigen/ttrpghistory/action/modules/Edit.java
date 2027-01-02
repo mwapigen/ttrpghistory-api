@@ -1,22 +1,16 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.action.responses.EditResponse;
@@ -35,50 +29,58 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiEditPage.php">includes/Api/ApiEditPage.php</a>
  */
-public class Edit implements Module<EditResponse>, TokenModule, MainActionModule<EditResponse> {
+public final class Edit
+		implements Module<EditResponse>, TokenModule, MainActionModule<EditResponse> {
 	/**
 	 * @param title Title of the page to edit. Cannot be used together with <var>pageid</var>.
 	 */
-	public static Edit create(@NonNull MWRef title) {
+	public static Edit create(MWRef title) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		return new Edit(title);
 	}
 
-	private Edit(@NonNull MWRef title) {
+	private Edit(MWRef title) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		this.title = title;
 	}
 
-	private @Nullable String appendtext;
-	private @Nullable Long baserevid;
-	private @Nullable Instant basetimestamp;
-	private @Nullable Boolean bot;
-	private @Nullable EditContentformat contentformat;
-	private @Nullable EditContentmodel contentmodel;
-	private @Nullable Boolean createonly;
-	private @Nullable String md5;
-	private @Nullable Boolean minor;
-	private @Nullable Boolean nocreate;
-	private @Nullable Boolean notminor;
-	private @Nullable String prependtext;
-	private @Nullable Boolean recreate;
-	private @Nullable Boolean redirect;
-	private @Nullable String returnto;
-	private @Nullable String returntoanchor;
-	private @Nullable String returntoquery;
-	private @Nullable String section;
-	private @Nullable String sectiontitle;
-	private @Nullable Instant starttimestamp;
-	private @Nullable String summary;
-	private @Nullable List<String> tags;
-	private @Nullable String text;
-	private @Nullable String token;
-	private @Nullable Long undo;
-	private @Nullable Long undoafter;
-	private @Nullable EditWatchlist watchlist;
+	@Nullable private String appendtext;
+	@Nullable private Long baserevid;
+	@Nullable private Instant basetimestamp;
+	@Nullable private Boolean bot;
+	@Nullable private EditContentformat contentformat;
+	@Nullable private EditContentmodel contentmodel;
+	@Nullable private Boolean createonly;
+	@Nullable private String md5;
+	@Nullable private Boolean minor;
+	@Nullable private Boolean nocreate;
+	@Nullable private Boolean notminor;
+	@Nullable private String prependtext;
+	@Nullable private Boolean recreate;
+	@Nullable private Boolean redirect;
+	@Nullable private String returnto;
+	@Nullable private String returntoanchor;
+	@Nullable private String returntoquery;
+	@Nullable private String section;
+	@Nullable private String sectiontitle;
+	@Nullable private Instant starttimestamp;
+	@Nullable private String summary;
+	@Nullable private List<String> tags;
+	@Nullable private String text;
+	@Nullable private String token;
+	@Nullable private Long undo;
+	@Nullable private Long undoafter;
+	@Nullable private EditWatchlist watchlist;
 	private MWRef title;
 
 	/**
-	 * Add this text to the end of the page or section. Overrides text. Use section=new to append a
-	 * new section, rather than this parameter.
+	 * Add this text to the end of the page or section. Overrides text.
+	 *
+	 * <p>Use section=new to append a new section, rather than this parameter.
 	 */
 	public Edit appendtext(String appendtext) {
 		this.appendtext = appendtext;
@@ -86,10 +88,12 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/**
-	 * Add this text to the end of the page or section. Overrides text. Use section=new to append a
-	 * new section, rather than this parameter.
+	 * Add this text to the end of the page or section. Overrides text.
+	 *
+	 * <p>Use section=new to append a new section, rather than this parameter.
 	 */
-	public @Nullable String getAppendtext() {
+	@Nullable
+	public String getAppendtext() {
 		return this.appendtext;
 	}
 
@@ -108,7 +112,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	 * [[Special:ApiHelp/query+revisions|action=query&prop=revisions]]. Self-conflicts cause the
 	 * edit to fail unless basetimestamp is set.
 	 */
-	public @Nullable Long getBaserevid() {
+	@Nullable
+	public Long getBaserevid() {
 		return this.baserevid;
 	}
 
@@ -127,7 +132,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	 * [[Special:ApiHelp/query+revisions|action=query&prop=revisions&rvprop=timestamp]].
 	 * Self-conflicts are ignored.
 	 */
-	public @Nullable Instant getBasetimestamp() {
+	@Nullable
+	public Instant getBasetimestamp() {
 		return this.basetimestamp;
 	}
 
@@ -138,7 +144,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Mark this edit as a bot edit. */
-	public @Nullable Boolean getBot() {
+	@Nullable
+	public Boolean getBot() {
 		return this.bot;
 	}
 
@@ -149,7 +156,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Content serialization format used for the input text. */
-	public @Nullable EditContentformat getContentformat() {
+	@Nullable
+	public EditContentformat getContentformat() {
 		return this.contentformat;
 	}
 
@@ -160,7 +168,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Content model of the new content. */
-	public @Nullable EditContentmodel getContentmodel() {
+	@Nullable
+	public EditContentmodel getContentmodel() {
 		return this.contentmodel;
 	}
 
@@ -171,7 +180,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Don't edit the page if it exists already. */
-	public @Nullable Boolean getCreateonly() {
+	@Nullable
+	public Boolean getCreateonly() {
 		return this.createonly;
 	}
 
@@ -188,7 +198,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	 * The MD5 hash of the text parameter, or the prependtext and appendtext parameters
 	 * concatenated. If set, the edit won't be done unless the hash is correct.
 	 */
-	public @Nullable String getMd5() {
+	@Nullable
+	public String getMd5() {
 		return this.md5;
 	}
 
@@ -199,7 +210,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Mark this edit as a minor edit. */
-	public @Nullable Boolean getMinor() {
+	@Nullable
+	public Boolean getMinor() {
 		return this.minor;
 	}
 
@@ -210,7 +222,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Throw an error if the page doesn't exist. */
-	public @Nullable Boolean getNocreate() {
+	@Nullable
+	public Boolean getNocreate() {
 		return this.nocreate;
 	}
 
@@ -227,7 +240,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	 * Do not mark this edit as a minor edit even if the "{{int:tog-minordefault}}" user preference
 	 * is set.
 	 */
-	public @Nullable Boolean getNotminor() {
+	@Nullable
+	public Boolean getNotminor() {
 		return this.notminor;
 	}
 
@@ -238,7 +252,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Add this text to the beginning of the page or section. Overrides text. */
-	public @Nullable String getPrependtext() {
+	@Nullable
+	public String getPrependtext() {
 		return this.prependtext;
 	}
 
@@ -249,7 +264,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Override any errors about the page having been deleted in the meantime. */
-	public @Nullable Boolean getRecreate() {
+	@Nullable
+	public Boolean getRecreate() {
 		return this.recreate;
 	}
 
@@ -260,7 +276,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Automatically resolve redirects. */
-	public @Nullable Boolean getRedirect() {
+	@Nullable
+	public Boolean getRedirect() {
 		return this.redirect;
 	}
 
@@ -279,7 +296,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	 * that the client should visit to complete logging in. If this parameter is provided, the URL
 	 * will redirect to the given page, instead of the page that was edited.
 	 */
-	public @Nullable String getReturnto() {
+	@Nullable
+	public String getReturnto() {
 		return this.returnto;
 	}
 
@@ -298,7 +316,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	 * API may respond with an URL that the client should visit to complete logging in. If this
 	 * parameter is provided, the URL will redirect to a page with the given fragment.
 	 */
-	public @Nullable String getReturntoanchor() {
+	@Nullable
+	public String getReturntoanchor() {
 		return this.returntoanchor;
 	}
 
@@ -319,7 +338,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	 * If this parameter is provided, the URL will redirect to a page with the given query
 	 * parameters.
 	 */
-	public @Nullable String getReturntoquery() {
+	@Nullable
+	public String getReturntoquery() {
 		return this.returntoquery;
 	}
 
@@ -336,7 +356,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	 * Section identifier. <kbd>0</kbd> for the top section, <kbd>new</kbd> for a new section. Often
 	 * a positive integer, but can also be non-numeric.
 	 */
-	public @Nullable String getSection() {
+	@Nullable
+	public String getSection() {
 		return this.section;
 	}
 
@@ -347,7 +368,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** The title for a new section when using <var>section=new</var>. */
-	public @Nullable String getSectiontitle() {
+	@Nullable
+	public String getSectiontitle() {
 		return this.sectiontitle;
 	}
 
@@ -366,15 +388,19 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	 * may be obtained using <var>[[Special:ApiHelp/main|curtimestamp]]</var> when beginning the
 	 * edit process (e.g. when loading the page content to edit).
 	 */
-	public @Nullable Instant getStarttimestamp() {
+	@Nullable
+	public Instant getStarttimestamp() {
 		return this.starttimestamp;
 	}
 
 	/**
-	 * Edit summary. When this parameter is not provided or empty,
-	 * [[mw:Special:MyLanguage/Autosummary|an edit summary may be generated automatically]]. When
-	 * using <var>section=new</var> and <var>sectiontitle</var> is not provided, the value of this
-	 * parameter is used for the section title instead, and an edit summary is generated
+	 * Edit summary.
+	 *
+	 * <p>When this parameter is not provided or empty, [[mw:Special:MyLanguage/Autosummary|an edit
+	 * summary may be generated automatically]].
+	 *
+	 * <p>When using <var>section=new</var> and <var>sectiontitle</var> is not provided, the value
+	 * of this parameter is used for the section title instead, and an edit summary is generated
 	 * automatically.
 	 */
 	public Edit summary(String summary) {
@@ -383,13 +409,17 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/**
-	 * Edit summary. When this parameter is not provided or empty,
-	 * [[mw:Special:MyLanguage/Autosummary|an edit summary may be generated automatically]]. When
-	 * using <var>section=new</var> and <var>sectiontitle</var> is not provided, the value of this
-	 * parameter is used for the section title instead, and an edit summary is generated
+	 * Edit summary.
+	 *
+	 * <p>When this parameter is not provided or empty, [[mw:Special:MyLanguage/Autosummary|an edit
+	 * summary may be generated automatically]].
+	 *
+	 * <p>When using <var>section=new</var> and <var>sectiontitle</var> is not provided, the value
+	 * of this parameter is used for the section title instead, and an edit summary is generated
 	 * automatically.
 	 */
-	public @Nullable String getSummary() {
+	@Nullable
+	public String getSummary() {
 		return this.summary;
 	}
 
@@ -406,7 +436,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Change tags to apply to the revision. */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -417,7 +448,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Page content. */
-	public @Nullable String getText() {
+	@Nullable
+	public String getText() {
 		return this.text;
 	}
 
@@ -432,7 +464,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	/**
 	 * The token should always be sent as the last parameter, or at least after the text parameter.
 	 */
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -443,7 +476,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Undo this revision. Overrides text, prependtext and appendtext. */
-	public @Nullable Long getUndo() {
+	@Nullable
+	public Long getUndo() {
 		return this.undo;
 	}
 
@@ -454,7 +488,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	}
 
 	/** Undo all revisions from undo to this one. If not set, just undo one revision. */
-	public @Nullable Long getUndoafter() {
+	@Nullable
+	public Long getUndoafter() {
 		return this.undoafter;
 	}
 
@@ -471,7 +506,8 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	 * Unconditionally add or remove the page from the current user's watchlist, use preferences
 	 * (ignored for bot users) or do not change watch.
 	 */
-	public @Nullable EditWatchlist getWatchlist() {
+	@Nullable
+	public EditWatchlist getWatchlist() {
 		return this.watchlist;
 	}
 
@@ -891,7 +927,7 @@ public class Edit implements Module<EditResponse>, TokenModule, MainActionModule
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

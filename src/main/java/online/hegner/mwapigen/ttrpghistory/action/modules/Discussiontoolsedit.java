@@ -1,24 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.DiscussiontoolseditAutosubscribe;
@@ -26,40 +17,55 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.Discussiontoolsedit
 import online.hegner.mwapigen.ttrpghistory.action.parameters.DiscussiontoolseditUseskin;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
 
-/** Post a message on a discussion page. */
-public class Discussiontoolsedit
+/**
+ * Post a message on a discussion page.
+ *
+ * <p>Extension: Discussion tools 0.0.0
+ */
+public final class Discussiontoolsedit
 		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
-	public static Discussiontoolsedit create(
-			@NonNull DiscussiontoolseditPaction paction, @NonNull String page) {
+	public static Discussiontoolsedit create(DiscussiontoolseditPaction paction, String page) {
+		if (paction == null) {
+			throw new NullPointerException("paction is marked non-null but is null");
+		}
+		if (page == null) {
+			throw new NullPointerException("page is marked non-null but is null");
+		}
 		return new Discussiontoolsedit(paction, page);
 	}
 
-	private Discussiontoolsedit(@NonNull DiscussiontoolseditPaction paction, @NonNull String page) {
+	private Discussiontoolsedit(DiscussiontoolseditPaction paction, String page) {
+		if (paction == null) {
+			throw new NullPointerException("paction is marked non-null but is null");
+		}
+		if (page == null) {
+			throw new NullPointerException("page is marked non-null but is null");
+		}
 		this.paction = paction;
 		this.page = page;
 	}
 
-	private @Nullable Boolean allownosectiontitle;
-	private @Nullable DiscussiontoolseditAutosubscribe autosubscribe;
-	private @Nullable String captchaid;
-	private @Nullable String captchaword;
-	private @Nullable String commentid;
-	private @Nullable String commentname;
-	private @Nullable String formtoken;
-	private @Nullable String html;
-	private @Nullable String nocontent;
+	@Nullable private Boolean allownosectiontitle;
+	@Nullable private DiscussiontoolseditAutosubscribe autosubscribe;
+	@Nullable private String captchaid;
+	@Nullable private String captchaword;
+	@Nullable private String commentid;
+	@Nullable private String commentname;
+	@Nullable private String formtoken;
+	@Nullable private String html;
+	@Nullable private String nocontent;
 	private DiscussiontoolseditPaction paction;
 	private String page;
-	private @Nullable String returnto;
-	private @Nullable String returntoanchor;
-	private @Nullable String returntoquery;
-	private @Nullable String sectiontitle;
-	private @Nullable String summary;
-	private @Nullable List<String> tags;
-	private @Nullable String token;
-	private @Nullable DiscussiontoolseditUseskin useskin;
-	private @Nullable String watchlist;
-	private @Nullable String wikitext;
+	@Nullable private String returnto;
+	@Nullable private String returntoanchor;
+	@Nullable private String returntoquery;
+	@Nullable private String sectiontitle;
+	@Nullable private String summary;
+	@Nullable private List<String> tags;
+	@Nullable private String token;
+	@Nullable private DiscussiontoolseditUseskin useskin;
+	@Nullable private String watchlist;
+	@Nullable private String wikitext;
 
 	/** Allow posting a new section without a title. */
 	public Discussiontoolsedit allownosectiontitle(Boolean allownosectiontitle) {
@@ -68,7 +74,8 @@ public class Discussiontoolsedit
 	}
 
 	/** Allow posting a new section without a title. */
-	public @Nullable Boolean getAllownosectiontitle() {
+	@Nullable
+	public Boolean getAllownosectiontitle() {
 		return this.allownosectiontitle;
 	}
 
@@ -79,7 +86,8 @@ public class Discussiontoolsedit
 	}
 
 	/** Automatically subscribe the user to the talk page thread? */
-	public @Nullable DiscussiontoolseditAutosubscribe getAutosubscribe() {
+	@Nullable
+	public DiscussiontoolseditAutosubscribe getAutosubscribe() {
 		return this.autosubscribe;
 	}
 
@@ -88,7 +96,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable String getCaptchaid() {
+	@Nullable
+	public String getCaptchaid() {
 		return this.captchaid;
 	}
 
@@ -97,7 +106,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable String getCaptchaword() {
+	@Nullable
+	public String getCaptchaword() {
 		return this.captchaword;
 	}
 
@@ -114,7 +124,8 @@ public class Discussiontoolsedit
 	 * ID of the comment to reply to. Only used when <var>paction</var> is <var>addcomment</var>.
 	 * Overrides <var>commentname</var>.
 	 */
-	public @Nullable String getCommentid() {
+	@Nullable
+	public String getCommentid() {
 		return this.commentid;
 	}
 
@@ -129,7 +140,8 @@ public class Discussiontoolsedit
 	/**
 	 * Name of the comment to reply to. Only used when <var>paction</var> is <var>addcomment</var>.
 	 */
-	public @Nullable String getCommentname() {
+	@Nullable
+	public String getCommentname() {
 		return this.commentname;
 	}
 
@@ -140,7 +152,8 @@ public class Discussiontoolsedit
 	}
 
 	/** An optional unique ID generated in the client to prevent double-posting. */
-	public @Nullable String getFormtoken() {
+	@Nullable
+	public String getFormtoken() {
 		return this.formtoken;
 	}
 
@@ -151,7 +164,8 @@ public class Discussiontoolsedit
 	}
 
 	/** Content to post, as HTML. Cannot be used together with <var>wikitext</var>. */
-	public @Nullable String getHtml() {
+	@Nullable
+	public String getHtml() {
 		return this.html;
 	}
 
@@ -160,7 +174,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable String getNocontent() {
+	@Nullable
+	public String getNocontent() {
 		return this.nocontent;
 	}
 
@@ -177,7 +192,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable String getReturnto() {
+	@Nullable
+	public String getReturnto() {
 		return this.returnto;
 	}
 
@@ -186,7 +202,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable String getReturntoanchor() {
+	@Nullable
+	public String getReturntoanchor() {
 		return this.returntoanchor;
 	}
 
@@ -195,7 +212,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable String getReturntoquery() {
+	@Nullable
+	public String getReturntoquery() {
 		return this.returntoquery;
 	}
 
@@ -212,7 +230,8 @@ public class Discussiontoolsedit
 	 * {{int:apihelp-edit-param-sectiontitle}} Only used when <var>paction</var> is
 	 * <var>addtopic</var>.
 	 */
-	public @Nullable String getSectiontitle() {
+	@Nullable
+	public String getSectiontitle() {
 		return this.sectiontitle;
 	}
 
@@ -221,7 +240,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable String getSummary() {
+	@Nullable
+	public String getSummary() {
 		return this.summary;
 	}
 
@@ -235,7 +255,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -244,7 +265,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -253,7 +275,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable DiscussiontoolseditUseskin getUseskin() {
+	@Nullable
+	public DiscussiontoolseditUseskin getUseskin() {
 		return this.useskin;
 	}
 
@@ -262,7 +285,8 @@ public class Discussiontoolsedit
 		return this;
 	}
 
-	public @Nullable String getWatchlist() {
+	@Nullable
+	public String getWatchlist() {
 		return this.watchlist;
 	}
 
@@ -273,7 +297,8 @@ public class Discussiontoolsedit
 	}
 
 	/** Content to post, as wikitext. Cannot be used together with <var>html</var>. */
-	public @Nullable String getWikitext() {
+	@Nullable
+	public String getWikitext() {
 		return this.wikitext;
 	}
 
@@ -573,7 +598,7 @@ public class Discussiontoolsedit
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

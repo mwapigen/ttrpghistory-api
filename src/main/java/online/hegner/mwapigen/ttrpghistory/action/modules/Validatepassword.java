@@ -1,24 +1,11 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
@@ -32,22 +19,28 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiValidatePassword.php">includes/Api/ApiValidatePassword.php</a>
  */
-public class Validatepassword implements Module<ApiResponse>, MainActionModule<ApiResponse> {
+public final class Validatepassword implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param password Password to validate.
 	 */
-	public static Validatepassword create(@NonNull String password) {
+	public static Validatepassword create(String password) {
+		if (password == null) {
+			throw new NullPointerException("password is marked non-null but is null");
+		}
 		return new Validatepassword(password);
 	}
 
-	private Validatepassword(@NonNull String password) {
+	private Validatepassword(String password) {
+		if (password == null) {
+			throw new NullPointerException("password is marked non-null but is null");
+		}
 		this.password = password;
 	}
 
-	private @Nullable String email;
+	@Nullable private String email;
 	private String password;
-	private @Nullable String realname;
-	private @Nullable String user;
+	@Nullable private String realname;
+	@Nullable private String user;
 
 	/** Email address, for use when testing account creation. */
 	public Validatepassword email(String email) {
@@ -56,7 +49,8 @@ public class Validatepassword implements Module<ApiResponse>, MainActionModule<A
 	}
 
 	/** Email address, for use when testing account creation. */
-	public @Nullable String getEmail() {
+	@Nullable
+	public String getEmail() {
 		return this.email;
 	}
 
@@ -72,7 +66,8 @@ public class Validatepassword implements Module<ApiResponse>, MainActionModule<A
 	}
 
 	/** Real name, for use when testing account creation. */
-	public @Nullable String getRealname() {
+	@Nullable
+	public String getRealname() {
 		return this.realname;
 	}
 
@@ -83,7 +78,8 @@ public class Validatepassword implements Module<ApiResponse>, MainActionModule<A
 	}
 
 	/** Username, for use when testing account creation. The named user must not exist. */
-	public @Nullable String getUser() {
+	@Nullable
+	public String getUser() {
 		return this.user;
 	}
 
@@ -156,7 +152,7 @@ public class Validatepassword implements Module<ApiResponse>, MainActionModule<A
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

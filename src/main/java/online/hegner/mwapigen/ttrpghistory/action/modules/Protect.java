@@ -1,22 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
@@ -33,7 +26,8 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiProtect.php">includes/Api/ApiProtect.php</a>
  */
-public class Protect implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
+public final class Protect
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param title Title of the page to (un)protect. Cannot be used together with pageid.
 	 * @param protections List of protection levels, formatted <kbd>action=level</kbd> (e.g.
@@ -41,22 +35,34 @@ public class Protect implements Module<ApiResponse>, TokenModule, MainActionModu
 	 *	 action, i.e. no restriction. <strong>Note:</strong> Any actions not listed will have
 	 *	 restrictions removed.
 	 */
-	public static Protect create(@NonNull MWRef title, @NonNull String protections) {
+	public static Protect create(MWRef title, String protections) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
+		if (protections == null) {
+			throw new NullPointerException("protections is marked non-null but is null");
+		}
 		return new Protect(title, protections);
 	}
 
-	private Protect(@NonNull MWRef title, @NonNull String protections) {
+	private Protect(MWRef title, String protections) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
+		if (protections == null) {
+			throw new NullPointerException("protections is marked non-null but is null");
+		}
 		this.title = title;
 		this.protections = List.of(protections);
 	}
 
-	private @Nullable Boolean cascade;
-	private @Nullable List<String> expiry;
+	@Nullable private Boolean cascade;
+	@Nullable private List<String> expiry;
 	private List<String> protections;
-	private @Nullable String reason;
-	private @Nullable List<String> tags;
-	private @Nullable String token;
-	private @Nullable ProtectWatchlist watchlist;
+	@Nullable private String reason;
+	@Nullable private List<String> tags;
+	@Nullable private String token;
+	@Nullable private ProtectWatchlist watchlist;
 	private MWRef title;
 
 	/**
@@ -72,7 +78,8 @@ public class Protect implements Module<ApiResponse>, TokenModule, MainActionModu
 	 * Enable cascading protection (i.e. protect transcluded templates and images used in this
 	 * page). Ignored if none of the given protection levels support cascading.
 	 */
-	public @Nullable Boolean getCascade() {
+	@Nullable
+	public Boolean getCascade() {
 		return this.cascade;
 	}
 
@@ -101,14 +108,16 @@ public class Protect implements Module<ApiResponse>, TokenModule, MainActionModu
 	 * <kbd>infinite</kbd>, <kbd>indefinite</kbd>, <kbd>infinity</kbd>, or <kbd>never</kbd>, for a
 	 * never-expiring protection.
 	 */
-	public @Nullable List<String> getExpiry() {
+	@Nullable
+	public List<String> getExpiry() {
 		return this.expiry;
 	}
 
 	/**
 	 * List of protection levels, formatted <kbd>action=level</kbd> (e.g. <kbd>edit=sysop</kbd>). A
 	 * level of <kbd>all</kbd> means everyone is allowed to take the action, i.e. no restriction.
-	 * <strong>Note:</strong> Any actions not listed will have restrictions removed.
+	 *
+	 * <p><strong>Note:</strong> Any actions not listed will have restrictions removed.
 	 */
 	public List<String> getProtections() {
 		return this.protections;
@@ -121,7 +130,8 @@ public class Protect implements Module<ApiResponse>, TokenModule, MainActionModu
 	}
 
 	/** Reason for (un)protecting. */
-	public @Nullable String getReason() {
+	@Nullable
+	public String getReason() {
 		return this.reason;
 	}
 
@@ -138,7 +148,8 @@ public class Protect implements Module<ApiResponse>, TokenModule, MainActionModu
 	}
 
 	/** Change tags to apply to the entry in the protection log. */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -147,7 +158,8 @@ public class Protect implements Module<ApiResponse>, TokenModule, MainActionModu
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -164,7 +176,8 @@ public class Protect implements Module<ApiResponse>, TokenModule, MainActionModu
 	 * Unconditionally add or remove the page from the current user's watchlist, use preferences
 	 * (ignored for bot users) or do not change watch.
 	 */
-	public @Nullable ProtectWatchlist getWatchlist() {
+	@Nullable
+	public ProtectWatchlist getWatchlist() {
 		return this.watchlist;
 	}
 
@@ -315,7 +328,7 @@ public class Protect implements Module<ApiResponse>, TokenModule, MainActionModu
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

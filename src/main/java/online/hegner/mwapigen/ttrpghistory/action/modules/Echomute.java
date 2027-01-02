@@ -1,46 +1,48 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.EchomuteType;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
 
-/** Mute or unmute notifications from certain users or pages. */
-public class Echomute implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
+/**
+ * Mute or unmute notifications from certain users or pages.
+ *
+ * <p>Extension: Echo (version unknown)
+ */
+public final class Echomute
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param type Which mute list to add to or remove from
 	 */
-	public static Echomute create(@NonNull EchomuteType type) {
+	public static Echomute create(EchomuteType type) {
+		if (type == null) {
+			throw new NullPointerException("type is marked non-null but is null");
+		}
 		return new Echomute(type);
 	}
 
-	private Echomute(@NonNull EchomuteType type) {
+	private Echomute(EchomuteType type) {
+		if (type == null) {
+			throw new NullPointerException("type is marked non-null but is null");
+		}
 		this.type = type;
 	}
 
-	private @Nullable List<String> mute;
-	private @Nullable String token;
+	@Nullable private List<String> mute;
+	@Nullable private String token;
 	private EchomuteType type;
-	private @Nullable List<String> unmute;
+	@Nullable private List<String> unmute;
 
 	/** Pages or users to add to the mute list */
 	public Echomute mute(String mute) {
@@ -55,7 +57,8 @@ public class Echomute implements Module<ApiResponse>, TokenModule, MainActionMod
 	}
 
 	/** Pages or users to add to the mute list */
-	public @Nullable List<String> getMute() {
+	@Nullable
+	public List<String> getMute() {
 		return this.mute;
 	}
 
@@ -64,7 +67,8 @@ public class Echomute implements Module<ApiResponse>, TokenModule, MainActionMod
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -86,7 +90,8 @@ public class Echomute implements Module<ApiResponse>, TokenModule, MainActionMod
 	}
 
 	/** Pages or users to remove from the mute list */
-	public @Nullable List<String> getUnmute() {
+	@Nullable
+	public List<String> getUnmute() {
 		return this.unmute;
 	}
 
@@ -170,7 +175,7 @@ public class Echomute implements Module<ApiResponse>, TokenModule, MainActionMod
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

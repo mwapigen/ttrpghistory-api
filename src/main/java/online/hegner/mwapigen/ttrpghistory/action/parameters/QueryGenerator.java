@@ -1,15 +1,11 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryAllcategories;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryAlldeletedrevisions;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryAllfileusages;
@@ -47,8 +43,6 @@ import online.hegner.mwapigen.ttrpghistory.action.modules.QueryTranscludedin;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryWatchlist;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryWatchlistraw;
 
-@Getter
-@RequiredArgsConstructor
 public enum QueryGenerator {
 	ALLCATEGORIES("allcategories", QueryAllcategories.class, Site.SET_ALL),
 	ALLDELETEDREVISIONS("alldeletedrevisions", QueryAlldeletedrevisions.class, Site.SET_ALL),
@@ -90,8 +84,44 @@ public enum QueryGenerator {
 	private final Class<? extends QueryGeneratorModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface QueryGeneratorModule<RESPONSE extends ApiResponse>
-			extends Module<RESPONSE> {}
+	public static sealed interface QueryGeneratorModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE>
+			permits QueryAllcategories,
+					QueryAlldeletedrevisions,
+					QueryAllfileusages,
+					QueryAllimages,
+					QueryAlllinks,
+					QueryAllpages,
+					QueryAllredirects,
+					QueryAllrevisions,
+					QueryAlltransclusions,
+					QueryBacklinks,
+					QueryCategories,
+					QueryCategorymembers,
+					QueryDeletedrevisions,
+					QueryDuplicatefiles,
+					QueryEmbeddedin,
+					QueryExturlusage,
+					QueryFileusage,
+					QueryImages,
+					QueryImageusage,
+					QueryIwbacklinks,
+					QueryLangbacklinks,
+					QueryLinks,
+					QueryLinkshere,
+					QueryPageswithprop,
+					QueryPrefixsearch,
+					QueryProtectedtitles,
+					QueryQuerypage,
+					QueryRandom,
+					QueryRecentchanges,
+					QueryRedirects,
+					QueryRevisions,
+					QuerySearch,
+					QueryTemplates,
+					QueryTranscludedin,
+					QueryWatchlist,
+					QueryWatchlistraw {}
 
 	public static class QueryGeneratorSubmodule
 			extends Submodule<QueryGenerator, QueryGeneratorModule<?>> {
@@ -151,5 +181,26 @@ public enum QueryGenerator {
 			result.add(createSubmodule(v));
 		}
 		return result;
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public Class<? extends QueryGeneratorModule<?>> getType() {
+		return this.type;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private QueryGenerator(
+			String jsonValue,
+			Class<? extends QueryGeneratorModule<?>> type,
+			java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.type = type;
+		this.supportedSites = supportedSites;
 	}
 }

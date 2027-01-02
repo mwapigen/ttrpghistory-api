@@ -1,21 +1,12 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /**
  * Exclude users having the given rights. Does not include rights granted by implicit or
  * auto-promoted groups like *, user, or autoconfirmed.
  */
-@Getter
-@RequiredArgsConstructor
 public enum QueryContributorsExcluderights {
 	APIHIGHLIMITS("apihighlimits", Site.SET_ALL),
 	APPLYCHANGETAGS("applychangetags", Site.SET_ALL),
@@ -722,5 +713,19 @@ public enum QueryContributorsExcluderights {
 			set.add(VIEWSUPPRESSED);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private QueryContributorsExcluderights(
+			String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
 	}
 }

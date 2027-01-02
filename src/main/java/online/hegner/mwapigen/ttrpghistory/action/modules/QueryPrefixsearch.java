@@ -1,24 +1,14 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
@@ -39,7 +29,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.WatchGenerator.Watc
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQueryPrefixSearch.php">includes/Api/ApiQueryPrefixSearch.php</a>
  */
-public class QueryPrefixsearch
+public final class QueryPrefixsearch
 		implements Module<ApiResponse>,
 				ImagerotateGeneratorModule<ApiResponse>,
 				PurgeGeneratorModule<ApiResponse>,
@@ -51,18 +41,24 @@ public class QueryPrefixsearch
 	/**
 	 * @param search Search string.
 	 */
-	public static QueryPrefixsearch create(@NonNull String search) {
+	public static QueryPrefixsearch create(String search) {
+		if (search == null) {
+			throw new NullPointerException("search is marked non-null but is null");
+		}
 		return new QueryPrefixsearch(search);
 	}
 
-	private QueryPrefixsearch(@NonNull String search) {
+	private QueryPrefixsearch(String search) {
+		if (search == null) {
+			throw new NullPointerException("search is marked non-null but is null");
+		}
 		this.search = search;
 	}
 
-	private @Nullable Integer limit;
-	private @Nullable List<NS> namespace;
+	@Nullable private Integer limit;
+	@Nullable private List<NS> namespace;
 	private String search;
-	private @Nullable Integer limitOverride;
+	@Nullable private Integer limitOverride;
 
 	/** Maximum number of results to return. */
 	public QueryPrefixsearch limit(Integer limit) {
@@ -71,7 +67,8 @@ public class QueryPrefixsearch
 	}
 
 	/** Maximum number of results to return. */
-	public @Nullable Integer getLimit() {
+	@Nullable
+	public Integer getLimit() {
 		return this.limit;
 	}
 
@@ -94,7 +91,8 @@ public class QueryPrefixsearch
 	/**
 	 * Namespaces to search. Ignored if <var>pssearch</var> begins with a valid namespace prefix.
 	 */
-	public @Nullable List<NS> getNamespace() {
+	@Nullable
+	public List<NS> getNamespace() {
 		return this.namespace;
 	}
 
@@ -114,7 +112,8 @@ public class QueryPrefixsearch
 	}
 
 	@Override
-	public @Nullable Long requestedLimit() {
+	@Nullable
+	public Long requestedLimit() {
 		return limit == null ? null : limit.longValue();
 	}
 
@@ -194,7 +193,7 @@ public class QueryPrefixsearch
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

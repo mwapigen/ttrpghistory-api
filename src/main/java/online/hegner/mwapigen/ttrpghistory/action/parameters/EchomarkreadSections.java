@@ -1,18 +1,9 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /** A list of sections to mark as read. */
-@Getter
-@RequiredArgsConstructor
 public enum EchomarkreadSections {
 	ALERT("alert", Site.SET_ALL),
 	MESSAGE("message", Site.SET_ALL);
@@ -39,5 +30,18 @@ public enum EchomarkreadSections {
 			set.add(MESSAGE);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private EchomarkreadSections(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
 	}
 }

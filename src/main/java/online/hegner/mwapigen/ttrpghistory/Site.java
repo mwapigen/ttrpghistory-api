@@ -1,11 +1,7 @@
 package online.hegner.mwapigen.ttrpghistory;
 
 import java.util.EnumSet;
-import lombok.RequiredArgsConstructor;
-import lombok.Getter;
 
-@Getter
-@RequiredArgsConstructor
 public enum Site {
 	PF(
 			"https://pathfinderwiki.com",
@@ -32,5 +28,38 @@ public enum Site {
 
 	public String getProjectTalkNamespacePrefix() {
 		return projectTalkNamespace + ":";
+	}
+
+	public String getBaseURL() {
+		return this.baseURL;
+	}
+
+	public String getApiURL() {
+		return this.apiURL;
+	}
+
+	public String getRestURL() {
+		return this.restURL;
+	}
+
+	public String getProjectNamespace() {
+		return this.projectNamespace;
+	}
+
+	public String getProjectTalkNamespace() {
+		return this.projectTalkNamespace;
+	}
+
+	private Site(
+			String baseURL,
+			String apiURL,
+			String restURL,
+			String projectNamespace,
+			String projectTalkNamespace) {
+		this.baseURL = baseURL;
+		this.apiURL = apiURL;
+		this.restURL = restURL;
+		this.projectNamespace = projectNamespace;
+		this.projectTalkNamespace = projectTalkNamespace;
 	}
 }

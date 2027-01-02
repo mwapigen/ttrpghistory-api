@@ -1,6 +1,5 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
@@ -8,8 +7,6 @@ import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryCategories;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryCategoryinfo;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryCirrusbuilddoc;
@@ -37,8 +34,6 @@ import online.hegner.mwapigen.ttrpghistory.action.modules.QueryTemplates;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryTranscludedin;
 
 /** Which properties to get for the queried pages. */
-@Getter
-@RequiredArgsConstructor
 public enum QueryProp {
 	CATEGORIES("categories", QueryCategories.class, Site.SET_ALL),
 	CATEGORYINFO("categoryinfo", QueryCategoryinfo.class, Site.SET_ALL),
@@ -70,8 +65,33 @@ public enum QueryProp {
 	private final Class<? extends QueryPropModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface QueryPropModule<RESPONSE extends ApiResponse>
-			extends Module<RESPONSE> {}
+	public static sealed interface QueryPropModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE>
+			permits QueryCategories,
+					QueryCategoryinfo,
+					QueryCirrusbuilddoc,
+					QueryCirruscompsuggestbuilddoc,
+					QueryCirrusdoc,
+					QueryContributors,
+					QueryDeletedrevisions,
+					QueryDuplicatefiles,
+					QueryExtlinks,
+					QueryExtracts,
+					QueryFileusage,
+					QueryImageinfo,
+					QueryImages,
+					QueryInfo,
+					QueryIwlinks,
+					QueryLanglinks,
+					QueryLinks,
+					QueryLinkshere,
+					QueryPageimages,
+					QueryPageprops,
+					QueryRedirects,
+					QueryRevisions,
+					QueryStashimageinfo,
+					QueryTemplates,
+					QueryTranscludedin {}
 
 	public static class QueryPropSubmodule extends Submodule<QueryProp, QueryPropModule<?>> {
 		public QueryPropSubmodule(QueryProp k, QueryPropModule<?> v) {
@@ -255,5 +275,26 @@ public enum QueryProp {
 			set.add(TRANSCLUDEDIN);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public Class<? extends QueryPropModule<?>> getType() {
+		return this.type;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private QueryProp(
+			String jsonValue,
+			Class<? extends QueryPropModule<?>> type,
+			java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.type = type;
+		this.supportedSites = supportedSites;
 	}
 }

@@ -1,18 +1,9 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /** Filter contributions that have these tags. */
-@Getter
-@RequiredArgsConstructor
 public enum FeedcontributionsTagfilter {
 	NUKE("Nuke", Site.SET_ALL),
 	DISCUSSIONTOOLS("discussiontools", Site.SET_ALL),
@@ -233,5 +224,18 @@ public enum FeedcontributionsTagfilter {
 			set.add(WIKIEDITOR);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private FeedcontributionsTagfilter(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
 	}
 }

@@ -1,22 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
@@ -43,7 +36,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.WatchGenerator.Watc
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQueryCategoryMembers.php">includes/Api/ApiQueryCategoryMembers.php</a>
  */
-public class QueryCategorymembers
+public final class QueryCategorymembers
 		implements Module<ApiResponse>,
 				ImagerotateGeneratorModule<ApiResponse>,
 				PurgeGeneratorModule<ApiResponse>,
@@ -56,27 +49,33 @@ public class QueryCategorymembers
 	 * @param title Which category to enumerate (required). Must include the
 	 *	 <kbd>{{ns:category}}:</kbd> prefix. Cannot be used together with <var>cmpageid</var>.
 	 */
-	public static QueryCategorymembers create(@NonNull MWRef title) {
+	public static QueryCategorymembers create(MWRef title) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		return new QueryCategorymembers(title);
 	}
 
-	private QueryCategorymembers(@NonNull MWRef title) {
+	private QueryCategorymembers(MWRef title) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		this.title = title;
 	}
 
-	private @Nullable QueryCategorymembersDir dir;
-	private @Nullable Instant end;
-	private @Nullable String endhexsortkey;
-	private @Nullable String endsortkeyprefix;
-	private @Nullable Integer limit;
-	private @Nullable List<NS> namespace;
-	private @Nullable List<QueryCategorymembersProp> prop;
-	private @Nullable QueryCategorymembersSort sort;
-	private @Nullable Instant start;
-	private @Nullable String starthexsortkey;
-	private @Nullable String startsortkeyprefix;
-	private @Nullable List<QueryCategorymembersType> type;
-	private @Nullable Integer limitOverride;
+	@Nullable private QueryCategorymembersDir dir;
+	@Nullable private Instant end;
+	@Nullable private String endhexsortkey;
+	@Nullable private String endsortkeyprefix;
+	@Nullable private Integer limit;
+	@Nullable private List<NS> namespace;
+	@Nullable private List<QueryCategorymembersProp> prop;
+	@Nullable private QueryCategorymembersSort sort;
+	@Nullable private Instant start;
+	@Nullable private String starthexsortkey;
+	@Nullable private String startsortkeyprefix;
+	@Nullable private List<QueryCategorymembersType> type;
+	@Nullable private Integer limitOverride;
 	private MWRef title;
 
 	/** In which direction to sort. */
@@ -86,7 +85,8 @@ public class QueryCategorymembers
 	}
 
 	/** In which direction to sort. */
-	public @Nullable QueryCategorymembersDir getDir() {
+	@Nullable
+	public QueryCategorymembersDir getDir() {
 		return this.dir;
 	}
 
@@ -97,7 +97,8 @@ public class QueryCategorymembers
 	}
 
 	/** Timestamp to end listing at. Can only be used with <kbd>cmsort=timestamp</kbd>. */
-	public @Nullable Instant getEnd() {
+	@Nullable
+	public Instant getEnd() {
 		return this.end;
 	}
 
@@ -114,7 +115,8 @@ public class QueryCategorymembers
 	 * Sortkey to end listing at, as returned by <kbd>cmprop=sortkey</kbd>. Can only be used with
 	 * <kbd>cmsort=sortkey</kbd>.
 	 */
-	public @Nullable String getEndhexsortkey() {
+	@Nullable
+	public String getEndhexsortkey() {
 		return this.endhexsortkey;
 	}
 
@@ -133,7 +135,8 @@ public class QueryCategorymembers
 	 * occurs it will not be included!). Can only be used with cmsort=sortkey. Overrides
 	 * cmendhexsortkey.
 	 */
-	public @Nullable String getEndsortkeyprefix() {
+	@Nullable
+	public String getEndsortkeyprefix() {
 		return this.endsortkeyprefix;
 	}
 
@@ -144,7 +147,8 @@ public class QueryCategorymembers
 	}
 
 	/** The maximum number of pages to return. */
-	public @Nullable Integer getLimit() {
+	@Nullable
+	public Integer getLimit() {
 		return this.limit;
 	}
 
@@ -170,7 +174,8 @@ public class QueryCategorymembers
 	 * Only include pages in these namespaces. Note that <kbd>cmtype=subcat</kbd> or
 	 * <kbd>cmtype=file</kbd> may be used instead of <kbd>cmnamespace=14</kbd> or <kbd>6</kbd>.
 	 */
-	public @Nullable List<NS> getNamespace() {
+	@Nullable
+	public List<NS> getNamespace() {
 		return this.namespace;
 	}
 
@@ -187,7 +192,8 @@ public class QueryCategorymembers
 	}
 
 	/** Which pieces of information to include: */
-	public @Nullable List<QueryCategorymembersProp> getProp() {
+	@Nullable
+	public List<QueryCategorymembersProp> getProp() {
 		return this.prop;
 	}
 
@@ -198,7 +204,8 @@ public class QueryCategorymembers
 	}
 
 	/** Property to sort by. */
-	public @Nullable QueryCategorymembersSort getSort() {
+	@Nullable
+	public QueryCategorymembersSort getSort() {
 		return this.sort;
 	}
 
@@ -209,7 +216,8 @@ public class QueryCategorymembers
 	}
 
 	/** Timestamp to start listing from. Can only be used with <kbd>cmsort=timestamp</kbd>. */
-	public @Nullable Instant getStart() {
+	@Nullable
+	public Instant getStart() {
 		return this.start;
 	}
 
@@ -226,7 +234,8 @@ public class QueryCategorymembers
 	 * Sortkey to start listing from, as returned by <kbd>cmprop=sortkey</kbd>. Can only be used
 	 * with <kbd>cmsort=sortkey</kbd>.
 	 */
-	public @Nullable String getStarthexsortkey() {
+	@Nullable
+	public String getStarthexsortkey() {
 		return this.starthexsortkey;
 	}
 
@@ -243,7 +252,8 @@ public class QueryCategorymembers
 	 * Sortkey prefix to start listing from. Can only be used with <kbd>cmsort=sortkey</kbd>.
 	 * Overrides <var>cmstarthexsortkey</var>.
 	 */
-	public @Nullable String getStartsortkeyprefix() {
+	@Nullable
+	public String getStartsortkeyprefix() {
 		return this.startsortkeyprefix;
 	}
 
@@ -266,7 +276,8 @@ public class QueryCategorymembers
 	/**
 	 * Which type of category members to include. Ignored when <kbd>cmsort=timestamp</kbd> is set.
 	 */
-	public @Nullable List<QueryCategorymembersType> getType() {
+	@Nullable
+	public List<QueryCategorymembersType> getType() {
 		return this.type;
 	}
 
@@ -285,7 +296,8 @@ public class QueryCategorymembers
 	}
 
 	@Override
-	public @Nullable Long requestedLimit() {
+	@Nullable
+	public Long requestedLimit() {
 		return limit == null ? null : limit.longValue();
 	}
 
@@ -533,7 +545,7 @@ public class QueryCategorymembers
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

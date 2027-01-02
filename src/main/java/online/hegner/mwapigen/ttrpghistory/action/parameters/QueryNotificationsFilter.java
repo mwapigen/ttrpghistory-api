@@ -1,18 +1,9 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /** Filter notifications returned. */
-@Getter
-@RequiredArgsConstructor
 public enum QueryNotificationsFilter {
 	NOT_READ("!read", Site.SET_ALL),
 	READ("read", Site.SET_ALL);
@@ -40,5 +31,18 @@ public enum QueryNotificationsFilter {
 			set.add(READ);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private QueryNotificationsFilter(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
 	}
 }

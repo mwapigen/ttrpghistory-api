@@ -1,24 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.RevisiondeleteHide;
@@ -36,29 +27,41 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiRevisionDelete.php">includes/Api/ApiRevisionDelete.php</a>
  */
-public class Revisiondelete
+public final class Revisiondelete
 		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param ids Identifiers for the revisions to be deleted.
 	 * @param type Type of revision deletion being performed.
 	 */
-	public static Revisiondelete create(@NonNull String ids, @NonNull RevisiondeleteType type) {
+	public static Revisiondelete create(String ids, RevisiondeleteType type) {
+		if (ids == null) {
+			throw new NullPointerException("ids is marked non-null but is null");
+		}
+		if (type == null) {
+			throw new NullPointerException("type is marked non-null but is null");
+		}
 		return new Revisiondelete(ids, type);
 	}
 
-	private Revisiondelete(@NonNull String ids, @NonNull RevisiondeleteType type) {
+	private Revisiondelete(String ids, RevisiondeleteType type) {
+		if (ids == null) {
+			throw new NullPointerException("ids is marked non-null but is null");
+		}
+		if (type == null) {
+			throw new NullPointerException("type is marked non-null but is null");
+		}
 		this.ids = List.of(ids);
 		this.type = type;
 	}
 
-	private @Nullable List<RevisiondeleteHide> hide;
+	@Nullable private List<RevisiondeleteHide> hide;
 	private List<String> ids;
-	private @Nullable String reason;
-	private @Nullable List<RevisiondeleteShow> show;
-	private @Nullable RevisiondeleteSuppress suppress;
-	private @Nullable List<String> tags;
-	private @Nullable String target;
-	private @Nullable String token;
+	@Nullable private String reason;
+	@Nullable private List<RevisiondeleteShow> show;
+	@Nullable private RevisiondeleteSuppress suppress;
+	@Nullable private List<String> tags;
+	@Nullable private String target;
+	@Nullable private String token;
 	private RevisiondeleteType type;
 
 	/** What to hide for each revision. */
@@ -74,7 +77,8 @@ public class Revisiondelete
 	}
 
 	/** What to hide for each revision. */
-	public @Nullable List<RevisiondeleteHide> getHide() {
+	@Nullable
+	public List<RevisiondeleteHide> getHide() {
 		return this.hide;
 	}
 
@@ -90,7 +94,8 @@ public class Revisiondelete
 	}
 
 	/** Reason for the deletion or undeletion. */
-	public @Nullable String getReason() {
+	@Nullable
+	public String getReason() {
 		return this.reason;
 	}
 
@@ -107,7 +112,8 @@ public class Revisiondelete
 	}
 
 	/** What to unhide for each revision. */
-	public @Nullable List<RevisiondeleteShow> getShow() {
+	@Nullable
+	public List<RevisiondeleteShow> getShow() {
 		return this.show;
 	}
 
@@ -118,7 +124,8 @@ public class Revisiondelete
 	}
 
 	/** Whether to suppress data from administrators as well as others. */
-	public @Nullable RevisiondeleteSuppress getSuppress() {
+	@Nullable
+	public RevisiondeleteSuppress getSuppress() {
 		return this.suppress;
 	}
 
@@ -135,7 +142,8 @@ public class Revisiondelete
 	}
 
 	/** Tags to apply to the entry in the deletion log. */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -146,7 +154,8 @@ public class Revisiondelete
 	}
 
 	/** Page title for the revision deletion, if required for the type. */
-	public @Nullable String getTarget() {
+	@Nullable
+	public String getTarget() {
 		return this.target;
 	}
 
@@ -155,7 +164,8 @@ public class Revisiondelete
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -323,7 +333,7 @@ public class Revisiondelete
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

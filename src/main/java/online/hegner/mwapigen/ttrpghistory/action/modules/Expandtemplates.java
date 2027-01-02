@@ -1,24 +1,13 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.ExpandtemplatesProp;
@@ -33,24 +22,30 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiExpandTemplates.php">includes/Api/ApiExpandTemplates.php</a>
  */
-public class Expandtemplates implements Module<ApiResponse>, MainActionModule<ApiResponse> {
+public final class Expandtemplates implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param text Wikitext to convert.
 	 */
-	public static Expandtemplates create(@NonNull String text) {
+	public static Expandtemplates create(String text) {
+		if (text == null) {
+			throw new NullPointerException("text is marked non-null but is null");
+		}
 		return new Expandtemplates(text);
 	}
 
-	private Expandtemplates(@NonNull String text) {
+	private Expandtemplates(String text) {
+		if (text == null) {
+			throw new NullPointerException("text is marked non-null but is null");
+		}
 		this.text = text;
 	}
 
-	private @Nullable Boolean includecomments;
-	private @Nullable List<ExpandtemplatesProp> prop;
-	private @Nullable Long revid;
-	private @Nullable Boolean showstrategykeys;
+	@Nullable private Boolean includecomments;
+	@Nullable private List<ExpandtemplatesProp> prop;
+	@Nullable private Long revid;
+	@Nullable private Boolean showstrategykeys;
 	private String text;
-	private @Nullable String title;
+	@Nullable private String title;
 
 	/** Whether to include HTML comments in the output. */
 	public Expandtemplates includecomments(Boolean includecomments) {
@@ -59,13 +54,16 @@ public class Expandtemplates implements Module<ApiResponse>, MainActionModule<Ap
 	}
 
 	/** Whether to include HTML comments in the output. */
-	public @Nullable Boolean getIncludecomments() {
+	@Nullable
+	public Boolean getIncludecomments() {
 		return this.includecomments;
 	}
 
 	/**
-	 * Which pieces of information to get. Note that if no values are selected, the result will
-	 * contain the wikitext, but the output will be in a deprecated format.
+	 * Which pieces of information to get.
+	 *
+	 * <p>Note that if no values are selected, the result will contain the wikitext, but the output
+	 * will be in a deprecated format.
 	 */
 	public Expandtemplates prop(ExpandtemplatesProp prop) {
 		this.prop = List.of(prop);
@@ -73,8 +71,10 @@ public class Expandtemplates implements Module<ApiResponse>, MainActionModule<Ap
 	}
 
 	/**
-	 * Which pieces of information to get. Note that if no values are selected, the result will
-	 * contain the wikitext, but the output will be in a deprecated format.
+	 * Which pieces of information to get.
+	 *
+	 * <p>Note that if no values are selected, the result will contain the wikitext, but the output
+	 * will be in a deprecated format.
 	 */
 	public Expandtemplates prop(ExpandtemplatesProp... prop) {
 		this.prop = List.of(prop);
@@ -82,10 +82,13 @@ public class Expandtemplates implements Module<ApiResponse>, MainActionModule<Ap
 	}
 
 	/**
-	 * Which pieces of information to get. Note that if no values are selected, the result will
-	 * contain the wikitext, but the output will be in a deprecated format.
+	 * Which pieces of information to get.
+	 *
+	 * <p>Note that if no values are selected, the result will contain the wikitext, but the output
+	 * will be in a deprecated format.
 	 */
-	public @Nullable List<ExpandtemplatesProp> getProp() {
+	@Nullable
+	public List<ExpandtemplatesProp> getProp() {
 		return this.prop;
 	}
 
@@ -96,7 +99,8 @@ public class Expandtemplates implements Module<ApiResponse>, MainActionModule<Ap
 	}
 
 	/** Revision ID, for <code><nowiki>{{REVISIONID}}</nowiki></code> and similar variables. */
-	public @Nullable Long getRevid() {
+	@Nullable
+	public Long getRevid() {
 		return this.revid;
 	}
 
@@ -107,7 +111,8 @@ public class Expandtemplates implements Module<ApiResponse>, MainActionModule<Ap
 	}
 
 	/** Whether to include internal merge strategy information in jsconfigvars. */
-	public @Nullable Boolean getShowstrategykeys() {
+	@Nullable
+	public Boolean getShowstrategykeys() {
 		return this.showstrategykeys;
 	}
 
@@ -123,7 +128,8 @@ public class Expandtemplates implements Module<ApiResponse>, MainActionModule<Ap
 	}
 
 	/** Title of the page. */
-	public @Nullable String getTitle() {
+	@Nullable
+	public String getTitle() {
 		return this.title;
 	}
 
@@ -233,7 +239,7 @@ public class Expandtemplates implements Module<ApiResponse>, MainActionModule<Ap
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

@@ -5,7 +5,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>online.hegner.mwapigen</groupId>
 	<artifactId>ttrpghistory-api</artifactId>
-	<version>0.3.0.20270101</version>
+	<version>1.0.0.20270102</version>
 	<packaging>jar</packaging>
 
 	<name>online.hegner.mwapigen:ttrpghistory-api</name>
@@ -55,12 +55,6 @@
 			<version>5.7</version>
 		</dependency>
 		<dependency>
-			<groupId>org.projectlombok</groupId>
-			<artifactId>lombok</artifactId>
-			<version>1.18.48</version>
-			<scope>provided</scope>
-		</dependency>
-		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
 			<version>3.22.0</version>
@@ -93,9 +87,7 @@
 
 	<profiles>
 		<!--
-			Nullness checking with the Checker Framework. The checker processors
-			must be listed before Lombok so they can register their post-typecheck
-			callback; see Checker Framework's Lombok integration notes.
+			Nullness checking with the Checker Framework.
 			Disable with: mvn -P '!nullness' compile
 		-->
 		<profile>
@@ -124,15 +116,9 @@
 									<artifactId>checker</artifactId>
 									<version>3.49.5</version>
 								</path>
-								<path>
-									<groupId>org.projectlombok</groupId>
-									<artifactId>lombok</artifactId>
-									<version>1.18.48</version>
-								</path>
 							</annotationProcessorPaths>
 							<annotationProcessors>
 								<annotationProcessor>org.checkerframework.checker.nullness.NullnessChecker</annotationProcessor>
-								<annotationProcessor>lombok.launch.AnnotationProcessorHider$AnnotationProcessor</annotationProcessor>
 							</annotationProcessors>
 							<compilerArgs>
 								<arg>-Xmaxerrs</arg>
@@ -233,7 +219,7 @@
 						<extensions>true</extensions>
 						<configuration>
 							<publishingServerId>central</publishingServerId>
-							<deploymentName>ttrpghistory-api-0.3.0.20270101</deploymentName>
+							<deploymentName>ttrpghistory-api-1.0.0.20270102</deploymentName>
 							<autoPublish>true</autoPublish>
 							<waitUntil>published</waitUntil>
 						</configuration>

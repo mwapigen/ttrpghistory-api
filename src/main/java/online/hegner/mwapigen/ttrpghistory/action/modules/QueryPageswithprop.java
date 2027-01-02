@@ -1,24 +1,13 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
@@ -41,7 +30,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.WatchGenerator.Watc
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQueryPagesWithProp.php">includes/Api/ApiQueryPagesWithProp.php</a>
  */
-public class QueryPageswithprop
+public final class QueryPageswithprop
 		implements Module<ApiResponse>,
 				ImagerotateGeneratorModule<ApiResponse>,
 				PurgeGeneratorModule<ApiResponse>,
@@ -55,19 +44,25 @@ public class QueryPageswithprop
 	 *	 (<kbd>[[Special:ApiHelp/query+pagepropnames|action=query&list=pagepropnames]]</kbd>
 	 *	 returns page property names in use).
 	 */
-	public static QueryPageswithprop create(@NonNull String propname) {
+	public static QueryPageswithprop create(String propname) {
+		if (propname == null) {
+			throw new NullPointerException("propname is marked non-null but is null");
+		}
 		return new QueryPageswithprop(propname);
 	}
 
-	private QueryPageswithprop(@NonNull String propname) {
+	private QueryPageswithprop(String propname) {
+		if (propname == null) {
+			throw new NullPointerException("propname is marked non-null but is null");
+		}
 		this.propname = propname;
 	}
 
-	private @Nullable QueryPageswithpropDir dir;
-	private @Nullable Integer limit;
-	private @Nullable List<QueryPageswithpropProp> prop;
+	@Nullable private QueryPageswithpropDir dir;
+	@Nullable private Integer limit;
+	@Nullable private List<QueryPageswithpropProp> prop;
 	private String propname;
-	private @Nullable Integer limitOverride;
+	@Nullable private Integer limitOverride;
 
 	/** In which direction to sort. */
 	public QueryPageswithprop dir(QueryPageswithpropDir dir) {
@@ -76,7 +71,8 @@ public class QueryPageswithprop
 	}
 
 	/** In which direction to sort. */
-	public @Nullable QueryPageswithpropDir getDir() {
+	@Nullable
+	public QueryPageswithpropDir getDir() {
 		return this.dir;
 	}
 
@@ -87,7 +83,8 @@ public class QueryPageswithprop
 	}
 
 	/** The maximum number of pages to return. */
-	public @Nullable Integer getLimit() {
+	@Nullable
+	public Integer getLimit() {
 		return this.limit;
 	}
 
@@ -104,7 +101,8 @@ public class QueryPageswithprop
 	}
 
 	/** Which pieces of information to include: */
-	public @Nullable List<QueryPageswithpropProp> getProp() {
+	@Nullable
+	public List<QueryPageswithpropProp> getProp() {
 		return this.prop;
 	}
 
@@ -128,7 +126,8 @@ public class QueryPageswithprop
 	}
 
 	@Override
-	public @Nullable Long requestedLimit() {
+	@Nullable
+	public Long requestedLimit() {
 		return limit == null ? null : limit.longValue();
 	}
 
@@ -221,7 +220,7 @@ public class QueryPageswithprop
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

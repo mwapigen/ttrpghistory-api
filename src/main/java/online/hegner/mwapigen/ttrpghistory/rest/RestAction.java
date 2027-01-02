@@ -1,18 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.rest;
 
 import java.util.EnumSet;
-
 import org.apache.hc.core5.http.Method;
-
 import online.hegner.mwapigen.ttrpghistory.Site;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A generated typed REST operation. Implementations provide the request
- * metadata and decode the response into a generated model.
+ * A generated typed REST operation. Implementations provide the request metadata and decode the
+ * response into a generated model.
  */
 public interface RestAction<T> {
-
 	/**
 	 * Returns the operation id from the OpenAPI specification.
 	 *

@@ -1,46 +1,51 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
 
-/** Send a public thank-you notification for a comment. */
-public class Discussiontoolsthank
+/**
+ * Send a public thank-you notification for a comment.
+ *
+ * <p>Extension: Discussion tools 0.0.0
+ */
+public final class Discussiontoolsthank
 		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param commentid ID of the comment to thank.
 	 */
-	public static Discussiontoolsthank create(@NonNull String commentid, @NonNull String page) {
+	public static Discussiontoolsthank create(String commentid, String page) {
+		if (commentid == null) {
+			throw new NullPointerException("commentid is marked non-null but is null");
+		}
+		if (page == null) {
+			throw new NullPointerException("page is marked non-null but is null");
+		}
 		return new Discussiontoolsthank(commentid, page);
 	}
 
-	private Discussiontoolsthank(@NonNull String commentid, @NonNull String page) {
+	private Discussiontoolsthank(String commentid, String page) {
+		if (commentid == null) {
+			throw new NullPointerException("commentid is marked non-null but is null");
+		}
+		if (page == null) {
+			throw new NullPointerException("page is marked non-null but is null");
+		}
 		this.commentid = commentid;
 		this.page = page;
 	}
 
 	private String commentid;
 	private String page;
-	private @Nullable String token;
+	@Nullable private String token;
 
 	/** ID of the comment to thank. */
 	public String getCommentid() {
@@ -56,7 +61,8 @@ public class Discussiontoolsthank
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -117,7 +123,7 @@ public class Discussiontoolsthank
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

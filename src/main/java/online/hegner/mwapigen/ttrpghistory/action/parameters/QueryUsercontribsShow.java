@@ -1,23 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /**
- * Show only items that meet these criteria, e.g. non minor edits only: <kbd>$2show=!minor</kbd>. If
- * <kbd>$2show=patrolled</kbd> or <kbd>$2show=!patrolled</kbd> is set, revisions older than
+ * Show only items that meet these criteria, e.g. non minor edits only: <kbd>$2show=!minor</kbd>.
+ *
+ * <p>If <kbd>$2show=patrolled</kbd> or <kbd>$2show=!patrolled</kbd> is set, revisions older than
  * <var>[[mw:Special:MyLanguage/Manual:$wgRCMaxAge|$wgRCMaxAge]]</var> (uc
  * {{PLURAL:uc|second|seconds}}) won't be shown.
  */
-@Getter
-@RequiredArgsConstructor
 public enum QueryUsercontribsShow {
 	NOT_AUTOPATROLLED("!autopatrolled", Site.SET_ALL),
 	NOT_MINOR("!minor", Site.SET_ALL),
@@ -92,5 +84,18 @@ public enum QueryUsercontribsShow {
 			set.add(TOP);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private QueryUsercontribsShow(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
 	}
 }

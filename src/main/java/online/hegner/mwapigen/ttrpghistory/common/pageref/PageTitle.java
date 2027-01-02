@@ -1,24 +1,20 @@
 package online.hegner.mwapigen.ttrpghistory.common.pageref;
 
 import java.util.Objects;
-
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
-
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.common.Interwiki;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A parsed MediaWiki page title bound to a specific site. The non-site-specific
- * interwiki, namespace, name and hash live in {@link #getTitle()}.
+ * A parsed MediaWiki page title bound to a specific site. The non-site-specific interwiki,
+ * namespace, name and hash live in {@link #getTitle()}.
  */
 @JsonDeserialize(as = PageTitleImpl.class)
 @JsonSerialize(as = PageTitleImpl.class)
-public sealed interface PageTitle extends PageRef, MWTitle
-		permits PageTitleImpl, PageRefFull {
-
+public sealed interface PageTitle extends PageRef, MWTitleLike permits PageTitleImpl, PageRefFull {
 	/**
 	 * Parses a title and binds it to the given site.
 	 *
@@ -53,9 +49,7 @@ public sealed interface PageTitle extends PageRef, MWTitle
 		return PageRef.of(site, title);
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
+	/** {@inheritDoc} */
 	@Override
 	public Site getSite();
 
@@ -134,33 +128,27 @@ public sealed interface PageTitle extends PageRef, MWTitle
 	/**
 	 * {@inheritDoc}
 	 *
-	 * <p>When both titles are site-bound, the site is compared before the
-	 * natural title order.
+	 * <p>When both titles are site-bound, the site is compared before the natural title order.
 	 */
 	@Override
-	default int compareTo(MWTitle o) {
+	default int compareTo(MWTitleLike o) {
 		Objects.requireNonNull(o, "o");
-		if(o instanceof PageTitle p) {
+		if (o instanceof PageTitle p) {
 			int res = Integer.compare(getSite().ordinal(), p.getSite().ordinal());
-			if(res != 0)
-				return res;
+			if (res != 0) return res;
 			return getTitle().compareTo(p.getTitle());
 		}
 		return getTitle().compareTo(o);
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
+	/** {@inheritDoc} */
 	@Override
 	default MWTitle toMWTitle(PageIdResolver client) {
 		Objects.requireNonNull(client, "client");
 		return getTitle();
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
+	/** {@inheritDoc} */
 	@Override
 	default PageTitle toTitle(PageIdResolver client) {
 		Objects.requireNonNull(client, "client");
@@ -168,8 +156,8 @@ public sealed interface PageTitle extends PageRef, MWTitle
 	}
 
 	/**
-	 * Resolves the page id for this title through the site-bound resolver/cache
-	 * and returns a full reference.
+	 * Resolves the page id for this title through the site-bound resolver/cache and returns a full
+	 * reference.
 	 *
 	 * @param client the site-bound resolver/cache
 	 * @return the full reference, or {@code null} when the page does not exist
@@ -178,14 +166,11 @@ public sealed interface PageTitle extends PageRef, MWTitle
 	default @Nullable PageRefFull toId(PageIdResolver client) {
 		Objects.requireNonNull(client, "client");
 		var pageId = client.resolvePageId(this);
-		if(pageId == null)
-			return null;
+		if (pageId == null) return null;
 		return PageRef.of(pageId, getTitle());
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
+	/** {@inheritDoc} */
 	@Override
 	default @Nullable PageRefFull toFull(PageIdResolver client) {
 		return toId(client);

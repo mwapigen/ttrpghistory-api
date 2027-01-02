@@ -1,24 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.RollbackWatchlist;
@@ -33,26 +24,33 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiRollback.php">includes/Api/ApiRollback.php</a>
  */
-public class Rollback implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
+public final class Rollback
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param user Name of the user whose edits are to be rolled back.
 	 */
-	public static Rollback create(@NonNull String user) {
+	public static Rollback create(String user) {
+		if (user == null) {
+			throw new NullPointerException("user is marked non-null but is null");
+		}
 		return new Rollback(user);
 	}
 
-	private Rollback(@NonNull String user) {
+	private Rollback(String user) {
+		if (user == null) {
+			throw new NullPointerException("user is marked non-null but is null");
+		}
 		this.user = user;
 	}
 
-	private @Nullable Boolean markbot;
-	private @Nullable Long pageid;
-	private @Nullable String summary;
-	private @Nullable List<String> tags;
-	private @Nullable String title;
-	private @Nullable String token;
+	@Nullable private Boolean markbot;
+	@Nullable private Long pageid;
+	@Nullable private String summary;
+	@Nullable private List<String> tags;
+	@Nullable private String title;
+	@Nullable private String token;
 	private String user;
-	private @Nullable RollbackWatchlist watchlist;
+	@Nullable private RollbackWatchlist watchlist;
 
 	/** Mark the reverted edits and the revert as bot edits. */
 	public Rollback markbot(Boolean markbot) {
@@ -61,7 +59,8 @@ public class Rollback implements Module<ApiResponse>, TokenModule, MainActionMod
 	}
 
 	/** Mark the reverted edits and the revert as bot edits. */
-	public @Nullable Boolean getMarkbot() {
+	@Nullable
+	public Boolean getMarkbot() {
 		return this.markbot;
 	}
 
@@ -72,7 +71,8 @@ public class Rollback implements Module<ApiResponse>, TokenModule, MainActionMod
 	}
 
 	/** Page ID of the page to roll back. Cannot be used together with <var>title</var>. */
-	public @Nullable Long getPageid() {
+	@Nullable
+	public Long getPageid() {
 		return this.pageid;
 	}
 
@@ -83,7 +83,8 @@ public class Rollback implements Module<ApiResponse>, TokenModule, MainActionMod
 	}
 
 	/** Custom edit summary. If empty, default summary will be used. */
-	public @Nullable String getSummary() {
+	@Nullable
+	public String getSummary() {
 		return this.summary;
 	}
 
@@ -100,7 +101,8 @@ public class Rollback implements Module<ApiResponse>, TokenModule, MainActionMod
 	}
 
 	/** Tags to apply to the rollback. */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -111,7 +113,8 @@ public class Rollback implements Module<ApiResponse>, TokenModule, MainActionMod
 	}
 
 	/** Title of the page to roll back. Cannot be used together with <var>pageid</var>. */
-	public @Nullable String getTitle() {
+	@Nullable
+	public String getTitle() {
 		return this.title;
 	}
 
@@ -120,7 +123,8 @@ public class Rollback implements Module<ApiResponse>, TokenModule, MainActionMod
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -142,7 +146,8 @@ public class Rollback implements Module<ApiResponse>, TokenModule, MainActionMod
 	 * Unconditionally add or remove the page from the current user's watchlist, use preferences
 	 * (ignored for bot users) or do not change watch.
 	 */
-	public @Nullable RollbackWatchlist getWatchlist() {
+	@Nullable
+	public RollbackWatchlist getWatchlist() {
 		return this.watchlist;
 	}
 
@@ -271,7 +276,7 @@ public class Rollback implements Module<ApiResponse>, TokenModule, MainActionMod
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

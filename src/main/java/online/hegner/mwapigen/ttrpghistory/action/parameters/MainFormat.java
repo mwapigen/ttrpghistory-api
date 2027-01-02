@@ -1,15 +1,11 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import online.hegner.mwapigen.ttrpghistory.action.modules.Json;
 import online.hegner.mwapigen.ttrpghistory.action.modules.Jsonfm;
 import online.hegner.mwapigen.ttrpghistory.action.modules.None;
@@ -20,8 +16,6 @@ import online.hegner.mwapigen.ttrpghistory.action.modules.Xml;
 import online.hegner.mwapigen.ttrpghistory.action.modules.Xmlfm;
 
 /** The format of the output. */
-@Getter
-@RequiredArgsConstructor
 public enum MainFormat {
 	JSON("json", Json.class, Site.SET_ALL),
 	JSONFM("jsonfm", Jsonfm.class, Site.SET_ALL),
@@ -35,8 +29,8 @@ public enum MainFormat {
 	private final Class<? extends MainFormatModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface MainFormatModule<RESPONSE extends ApiResponse>
-			extends Module<RESPONSE> {}
+	public static sealed interface MainFormatModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE> permits Json, Jsonfm, None, Php, Phpfm, Rawfm, Xml, Xmlfm {}
 
 	public static class MainFormatSubmodule extends Submodule<MainFormat, MainFormatModule<?>> {
 		public MainFormatSubmodule(MainFormat k, MainFormatModule<?> v) {
@@ -66,5 +60,26 @@ public enum MainFormat {
 			result.add(createSubmodule(v));
 		}
 		return result;
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public Class<? extends MainFormatModule<?>> getType() {
+		return this.type;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private MainFormat(
+			String jsonValue,
+			Class<? extends MainFormatModule<?>> type,
+			java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.type = type;
+		this.supportedSites = supportedSites;
 	}
 }

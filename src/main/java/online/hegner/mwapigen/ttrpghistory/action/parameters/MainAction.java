@@ -1,15 +1,11 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import online.hegner.mwapigen.ttrpghistory.action.modules.Acquiretempusername;
 import online.hegner.mwapigen.ttrpghistory.action.modules.Ask;
 import online.hegner.mwapigen.ttrpghistory.action.modules.Askargs;
@@ -86,8 +82,6 @@ import online.hegner.mwapigen.ttrpghistory.action.modules.VeforallParsoidUtils;
 import online.hegner.mwapigen.ttrpghistory.action.modules.Watch;
 
 /** Which action to perform. */
-@Getter
-@RequiredArgsConstructor
 public enum MainAction {
 	ACQUIRETEMPUSERNAME("acquiretempusername", Acquiretempusername.class, Site.SET_ALL),
 	ASK("ask", Ask.class, Site.SET_ALL),
@@ -173,8 +167,82 @@ public enum MainAction {
 	private final Class<? extends MainActionModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface MainActionModule<RESPONSE extends ApiResponse>
-			extends Module<RESPONSE> {}
+	public static sealed interface MainActionModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE>
+			permits Acquiretempusername,
+					Ask,
+					Askargs,
+					Block,
+					Changeauthenticationdata,
+					Changecontentmodel,
+					Checktoken,
+					CirrusConfigDump,
+					CirrusMappingDump,
+					CirrusProfilesDump,
+					CirrusSettingsDump,
+					Clearhasmsg,
+					Clientlogin,
+					Compare,
+					Createaccount,
+					Delete,
+					Discussiontoolsedit,
+					Discussiontoolsfindcomment,
+					Discussiontoolsgetsubscriptions,
+					Discussiontoolssubscribe,
+					Discussiontoolsthank,
+					Echocreateevent,
+					Echomarkread,
+					Echomarkseen,
+					Echomute,
+					Edit,
+					Emailuser,
+					Embedvideo,
+					Expandtemplates,
+					Feedcontributions,
+					Feedrecentchanges,
+					Feedwatchlist,
+					Filerevert,
+					Help,
+					Imagerotate,
+					Import,
+					Linkaccount,
+					Login,
+					Logout,
+					Managetags,
+					Mergehistory,
+					Move,
+					Opensearch,
+					Options,
+					Paraminfo,
+					Parse,
+					Patrol,
+					Pfautocomplete,
+					Pfautoedit,
+					Protect,
+					Purge,
+					Query,
+					Removeauthenticationdata,
+					Resetpassword,
+					Revisiondelete,
+					Rollback,
+					Rsd,
+					Setnotificationtimestamp,
+					Setpagelanguage,
+					Smwbrowse,
+					Smwinfo,
+					Smwtask,
+					Tag,
+					Templatedata,
+					Thank,
+					Unblock,
+					Undelete,
+					Unlinkaccount,
+					Upload,
+					Userbymail,
+					Userrights,
+					Validatepassword,
+					VeforallParsoidUtils,
+					Watch {}
 
 	public static class MainActionSubmodule extends Submodule<MainAction, MainActionModule<?>> {
 		public MainActionSubmodule(MainAction k, MainActionModule<?> v) {
@@ -270,5 +338,26 @@ public enum MainAction {
 			result.add(createSubmodule(v));
 		}
 		return result;
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public Class<? extends MainActionModule<?>> getType() {
+		return this.type;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private MainAction(
+			String jsonValue,
+			Class<? extends MainActionModule<?>> type,
+			java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.type = type;
+		this.supportedSites = supportedSites;
 	}
 }

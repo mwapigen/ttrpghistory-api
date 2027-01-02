@@ -1,24 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.ImagerotateGenerator;
@@ -36,35 +27,42 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiImageRotate.php">includes/Api/ApiImageRotate.php</a>
  */
-public class Imagerotate
+public final class Imagerotate
 		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param rotation Degrees to rotate image clockwise.
 	 */
-	public static Imagerotate create(@NonNull ImagerotateRotation rotation) {
+	public static Imagerotate create(ImagerotateRotation rotation) {
+		if (rotation == null) {
+			throw new NullPointerException("rotation is marked non-null but is null");
+		}
 		return new Imagerotate(rotation);
 	}
 
-	private Imagerotate(@NonNull ImagerotateRotation rotation) {
+	private Imagerotate(ImagerotateRotation rotation) {
+		if (rotation == null) {
+			throw new NullPointerException("rotation is marked non-null but is null");
+		}
 		this.rotation = rotation;
 	}
 
-	private @Nullable Boolean converttitles;
-	private @Nullable ImagerotateGeneratorSubmodule generator;
-	private @Nullable List<Long> pageids;
-	private @Nullable Boolean redirects;
-	private @Nullable List<Long> revids;
+	@Nullable private Boolean converttitles;
+	@Nullable private ImagerotateGeneratorSubmodule generator;
+	@Nullable private List<Long> pageids;
+	@Nullable private Boolean redirects;
+	@Nullable private List<Long> revids;
 	private ImagerotateRotation rotation;
-	private @Nullable List<String> tags;
-	private @Nullable List<String> titles;
-	private @Nullable String token;
+	@Nullable private List<String> tags;
+	@Nullable private List<String> titles;
+	@Nullable private String token;
 
 	public Imagerotate converttitles(Boolean converttitles) {
 		this.converttitles = converttitles;
 		return this;
 	}
 
-	public @Nullable Boolean getConverttitles() {
+	@Nullable
+	public Boolean getConverttitles() {
 		return this.converttitles;
 	}
 
@@ -73,7 +71,8 @@ public class Imagerotate
 		return this;
 	}
 
-	public @Nullable ImagerotateGeneratorSubmodule getGenerator() {
+	@Nullable
+	public ImagerotateGeneratorSubmodule getGenerator() {
 		return this.generator;
 	}
 
@@ -87,7 +86,8 @@ public class Imagerotate
 		return this;
 	}
 
-	public @Nullable List<Long> getPageids() {
+	@Nullable
+	public List<Long> getPageids() {
 		return this.pageids;
 	}
 
@@ -96,7 +96,8 @@ public class Imagerotate
 		return this;
 	}
 
-	public @Nullable Boolean getRedirects() {
+	@Nullable
+	public Boolean getRedirects() {
 		return this.redirects;
 	}
 
@@ -110,7 +111,8 @@ public class Imagerotate
 		return this;
 	}
 
-	public @Nullable List<Long> getRevids() {
+	@Nullable
+	public List<Long> getRevids() {
 		return this.revids;
 	}
 
@@ -132,7 +134,8 @@ public class Imagerotate
 	}
 
 	/** Tags to apply to the entry in the upload log. */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -146,7 +149,8 @@ public class Imagerotate
 		return this;
 	}
 
-	public @Nullable List<String> getTitles() {
+	@Nullable
+	public List<String> getTitles() {
 		return this.titles;
 	}
 
@@ -155,7 +159,8 @@ public class Imagerotate
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -324,7 +329,7 @@ public class Imagerotate
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

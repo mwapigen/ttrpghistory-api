@@ -1,22 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.action.responses.DeleteResponse;
@@ -33,25 +26,31 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiDelete.php">includes/Api/ApiDelete.php</a>
  */
-public class Delete
+public final class Delete
 		implements Module<DeleteResponse>, TokenModule, MainActionModule<DeleteResponse> {
 	/**
 	 * @param title Title of the page to delete. Cannot be used together with <var>pageid</var>.
 	 */
-	public static Delete create(@NonNull MWRef title) {
+	public static Delete create(MWRef title) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		return new Delete(title);
 	}
 
-	private Delete(@NonNull MWRef title) {
+	private Delete(MWRef title) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		this.title = title;
 	}
 
-	private @Nullable Boolean deletetalk;
-	private @Nullable String oldimage;
-	private @Nullable String reason;
-	private @Nullable List<String> tags;
-	private @Nullable String token;
-	private @Nullable DeleteWatchlist watchlist;
+	@Nullable private Boolean deletetalk;
+	@Nullable private String oldimage;
+	@Nullable private String reason;
+	@Nullable private List<String> tags;
+	@Nullable private String token;
+	@Nullable private DeleteWatchlist watchlist;
 	private MWRef title;
 
 	/** Delete the talk page, if it exists. */
@@ -61,7 +60,8 @@ public class Delete
 	}
 
 	/** Delete the talk page, if it exists. */
-	public @Nullable Boolean getDeletetalk() {
+	@Nullable
+	public Boolean getDeletetalk() {
 		return this.deletetalk;
 	}
 
@@ -78,7 +78,8 @@ public class Delete
 	 * The name of the old image to delete as provided by
 	 * [[Special:ApiHelp/query+imageinfo|action=query&prop=imageinfo&iiprop=archivename]].
 	 */
-	public @Nullable String getOldimage() {
+	@Nullable
+	public String getOldimage() {
 		return this.oldimage;
 	}
 
@@ -89,7 +90,8 @@ public class Delete
 	}
 
 	/** Reason for the deletion. If not set, an automatically generated reason will be used. */
-	public @Nullable String getReason() {
+	@Nullable
+	public String getReason() {
 		return this.reason;
 	}
 
@@ -106,7 +108,8 @@ public class Delete
 	}
 
 	/** Change tags to apply to the entry in the deletion log. */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -115,7 +118,8 @@ public class Delete
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -132,7 +136,8 @@ public class Delete
 	 * Unconditionally add or remove the page from the current user's watchlist, use preferences
 	 * (ignored for bot users) or do not change watch.
 	 */
-	public @Nullable DeleteWatchlist getWatchlist() {
+	@Nullable
+	public DeleteWatchlist getWatchlist() {
 		return this.watchlist;
 	}
 
@@ -261,7 +266,7 @@ public class Delete
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

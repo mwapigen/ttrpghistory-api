@@ -1,24 +1,14 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.OpensearchFormat;
@@ -34,24 +24,30 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiOpenSearch.php">includes/Api/ApiOpenSearch.php</a>
  */
-public class Opensearch implements Module<ApiResponse>, MainActionModule<ApiResponse> {
+public final class Opensearch implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param search Search string.
 	 */
-	public static Opensearch create(@NonNull String search) {
+	public static Opensearch create(String search) {
+		if (search == null) {
+			throw new NullPointerException("search is marked non-null but is null");
+		}
 		return new Opensearch(search);
 	}
 
-	private Opensearch(@NonNull String search) {
+	private Opensearch(String search) {
+		if (search == null) {
+			throw new NullPointerException("search is marked non-null but is null");
+		}
 		this.search = search;
 	}
 
-	private @Nullable OpensearchFormat format;
-	private @Nullable Integer limit;
-	private @Nullable List<NS> namespace;
-	private @Nullable OpensearchRedirects redirects;
+	@Nullable private OpensearchFormat format;
+	@Nullable private Integer limit;
+	@Nullable private List<NS> namespace;
+	@Nullable private OpensearchRedirects redirects;
 	private String search;
-	private @Nullable Boolean warningsaserror;
+	@Nullable private Boolean warningsaserror;
 
 	/** The format of the output. */
 	public Opensearch format(OpensearchFormat format) {
@@ -60,7 +56,8 @@ public class Opensearch implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** The format of the output. */
-	public @Nullable OpensearchFormat getFormat() {
+	@Nullable
+	public OpensearchFormat getFormat() {
 		return this.format;
 	}
 
@@ -71,7 +68,8 @@ public class Opensearch implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** Maximum number of results to return. */
-	public @Nullable Integer getLimit() {
+	@Nullable
+	public Integer getLimit() {
 		return this.limit;
 	}
 
@@ -88,7 +86,8 @@ public class Opensearch implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** Namespaces to search. Ignored if <var>search</var> begins with a valid namespace prefix. */
-	public @Nullable List<NS> getNamespace() {
+	@Nullable
+	public List<NS> getNamespace() {
 		return this.namespace;
 	}
 
@@ -99,7 +98,8 @@ public class Opensearch implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** How to handle redirects: */
-	public @Nullable OpensearchRedirects getRedirects() {
+	@Nullable
+	public OpensearchRedirects getRedirects() {
 		return this.redirects;
 	}
 
@@ -121,7 +121,8 @@ public class Opensearch implements Module<ApiResponse>, MainActionModule<ApiResp
 	 * If warnings are raised with <kbd>format=json</kbd>, return an API error instead of ignoring
 	 * them.
 	 */
-	public @Nullable Boolean getWarningsaserror() {
+	@Nullable
+	public Boolean getWarningsaserror() {
 		return this.warningsaserror;
 	}
 
@@ -229,7 +230,7 @@ public class Opensearch implements Module<ApiResponse>, MainActionModule<ApiResp
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

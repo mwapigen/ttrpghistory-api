@@ -1,58 +1,56 @@
 package online.hegner.mwapigen.ttrpghistory.common.pageref;
 
 import java.util.Objects;
-
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.common.Interwiki;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
-import lombok.NonNull;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 
 /** Default site-bound implementation of {@link PageTitle}. */
 public final class PageTitleImpl implements PageTitle {
+	private final Site site;
+	private final MWTitle title;
 
-	private final @NonNull Site site;
-	private final @NonNull MWTitle title;
-
-	PageTitleImpl(@NonNull Site site, @NonNull MWTitle title) {
+	PageTitleImpl(Site site, MWTitle title) {
+		if (site == null) {
+			throw new NullPointerException("site is marked non-null but is null");
+		}
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		this.site = site;
 		this.title = title;
 	}
 
-	/**
-	 * Creates a site-bound parsed title.
-	 */
+	/** Creates a site-bound parsed title. */
 	public static PageTitleImpl of(Site site, String txt) {
 		return new PageTitleImpl(site, MWTitle.of(txt));
 	}
 
-	/**
-	 * Creates a site-bound parsed title.
-	 */
+	/** Creates a site-bound parsed title. */
 	public static PageTitleImpl of(Site site, NS ns, String title) {
 		return new PageTitleImpl(site, MWTitle.of(ns, title));
 	}
 
-	/**
-	 * Creates a site-bound parsed title.
-	 */
+	/** Creates a site-bound parsed title. */
 	public static PageTitleImpl of(Site site, MWTitle title) {
 		return new PageTitleImpl(site, title);
 	}
 
 	/**
-	 * Deserializes a site-bound title, injecting the site of the executor that
-	 * produced the response.
+	 * Deserializes a site-bound title, injecting the site of the executor that produced the
+	 * response.
 	 */
 	@JsonCreator
-	public static @Nullable PageTitleImpl fromJson(
-			@JacksonInject @NonNull Site site,
-			@Nullable JsonNode item) {
+	@Nullable
+	public static PageTitleImpl fromJson(@JacksonInject Site site, @Nullable JsonNode item) {
+		if (site == null) {
+			throw new NullPointerException("site is marked non-null but is null");
+		}
 		var parsed = MWTitle.fromJson(item);
 		return parsed == null ? null : new PageTitleImpl(site, parsed);
 	}
@@ -71,7 +69,8 @@ public final class PageTitleImpl implements PageTitle {
 
 	/** {@inheritDoc} */
 	@Override
-	public @Nullable Interwiki getInterwiki() {
+	@Nullable
+	public Interwiki getInterwiki() {
 		return title.getInterwiki();
 	}
 
@@ -89,7 +88,8 @@ public final class PageTitleImpl implements PageTitle {
 
 	/** {@inheritDoc} */
 	@Override
-	public @Nullable String getHash() {
+	@Nullable
+	public String getHash() {
 		return title.getHash();
 	}
 
@@ -115,9 +115,9 @@ public final class PageTitleImpl implements PageTitle {
 	/** {@inheritDoc} */
 	@Override
 	public PageTitle withoutHash() {
-		if(title.getHash() == null)
-			return this;
-		return new PageTitleImpl(site, title.withoutHash());
+		if (title.getHash() == null) return this;
+		return new PageTitleImpl(
+				site, MWTitle.of(title.getInterwiki(), title.getNs(), title.getName(), null));
 	}
 
 	/** {@inheritDoc} */
@@ -129,12 +129,9 @@ public final class PageTitleImpl implements PageTitle {
 	/** {@inheritDoc} */
 	@Override
 	public boolean equals(@Nullable Object obj) {
-		if(this == obj)
-			return true;
-		if(obj instanceof PageId)
-			return false;
-		if(!(obj instanceof PageTitle p))
-			return false;
+		if (this == obj) return true;
+		if (obj instanceof PageId) return false;
+		if (!(obj instanceof PageTitle p)) return false;
 		return site == p.getSite() && title.equals(p.getTitle());
 	}
 

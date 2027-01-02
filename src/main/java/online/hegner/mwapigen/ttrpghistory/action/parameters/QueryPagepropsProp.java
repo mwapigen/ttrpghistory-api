@@ -1,22 +1,13 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /**
  * Only list these page properties
  * (<kbd>[[Special:ApiHelp/query+pagepropnames|action=query&list=pagepropnames]]</kbd> returns page
  * property names in use). Useful for checking whether pages use a certain page property.
  */
-@Getter
-@RequiredArgsConstructor
 public enum QueryPagepropsProp {
 	PFDEFAULTFORM("PFDefaultForm", Site.SET_ALL),
 	PAGEFORMSTEMPLATEPARAMS("PageFormsTemplateParams", Site.SET_ALL),
@@ -111,5 +102,18 @@ public enum QueryPagepropsProp {
 			set.add(TOC);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private QueryPagepropsProp(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
 	}
 }

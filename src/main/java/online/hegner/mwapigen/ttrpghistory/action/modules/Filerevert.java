@@ -1,24 +1,13 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
@@ -32,24 +21,37 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiFileRevert.php">includes/Api/ApiFileRevert.php</a>
  */
-public class Filerevert implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
+public final class Filerevert
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param archivename Archive name of the revision to revert to.
 	 * @param filename Target filename, without the File: prefix.
 	 */
-	public static Filerevert create(@NonNull String archivename, @NonNull String filename) {
+	public static Filerevert create(String archivename, String filename) {
+		if (archivename == null) {
+			throw new NullPointerException("archivename is marked non-null but is null");
+		}
+		if (filename == null) {
+			throw new NullPointerException("filename is marked non-null but is null");
+		}
 		return new Filerevert(archivename, filename);
 	}
 
-	private Filerevert(@NonNull String archivename, @NonNull String filename) {
+	private Filerevert(String archivename, String filename) {
+		if (archivename == null) {
+			throw new NullPointerException("archivename is marked non-null but is null");
+		}
+		if (filename == null) {
+			throw new NullPointerException("filename is marked non-null but is null");
+		}
 		this.archivename = archivename;
 		this.filename = filename;
 	}
 
 	private String archivename;
-	private @Nullable String comment;
+	@Nullable private String comment;
 	private String filename;
-	private @Nullable String token;
+	@Nullable private String token;
 
 	/** Archive name of the revision to revert to. */
 	public String getArchivename() {
@@ -63,7 +65,8 @@ public class Filerevert implements Module<ApiResponse>, TokenModule, MainActionM
 	}
 
 	/** Upload comment. */
-	public @Nullable String getComment() {
+	@Nullable
+	public String getComment() {
 		return this.comment;
 	}
 
@@ -77,7 +80,8 @@ public class Filerevert implements Module<ApiResponse>, TokenModule, MainActionM
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -151,7 +155,7 @@ public class Filerevert implements Module<ApiResponse>, TokenModule, MainActionM
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

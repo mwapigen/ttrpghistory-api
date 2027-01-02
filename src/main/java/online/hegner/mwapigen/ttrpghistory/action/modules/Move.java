@@ -1,24 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MoveWatchlist;
@@ -33,29 +24,35 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiMove.php">includes/Api/ApiMove.php</a>
  */
-public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
+public final class Move implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param to Title to rename the page to.
 	 */
-	public static Move create(@NonNull String to) {
+	public static Move create(String to) {
+		if (to == null) {
+			throw new NullPointerException("to is marked non-null but is null");
+		}
 		return new Move(to);
 	}
 
-	private Move(@NonNull String to) {
+	private Move(String to) {
+		if (to == null) {
+			throw new NullPointerException("to is marked non-null but is null");
+		}
 		this.to = to;
 	}
 
-	private @Nullable String from;
-	private @Nullable Long fromid;
-	private @Nullable Boolean ignorewarnings;
-	private @Nullable Boolean movesubpages;
-	private @Nullable Boolean movetalk;
-	private @Nullable Boolean noredirect;
-	private @Nullable String reason;
-	private @Nullable List<String> tags;
+	@Nullable private String from;
+	@Nullable private Long fromid;
+	@Nullable private Boolean ignorewarnings;
+	@Nullable private Boolean movesubpages;
+	@Nullable private Boolean movetalk;
+	@Nullable private Boolean noredirect;
+	@Nullable private String reason;
+	@Nullable private List<String> tags;
 	private String to;
-	private @Nullable String token;
-	private @Nullable MoveWatchlist watchlist;
+	@Nullable private String token;
+	@Nullable private MoveWatchlist watchlist;
 
 	/** Title of the page to rename. Cannot be used together with <var>fromid</var>. */
 	public Move from(String from) {
@@ -64,7 +61,8 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 	}
 
 	/** Title of the page to rename. Cannot be used together with <var>fromid</var>. */
-	public @Nullable String getFrom() {
+	@Nullable
+	public String getFrom() {
 		return this.from;
 	}
 
@@ -75,7 +73,8 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 	}
 
 	/** Page ID of the page to rename. Cannot be used together with <var>from</var>. */
-	public @Nullable Long getFromid() {
+	@Nullable
+	public Long getFromid() {
 		return this.fromid;
 	}
 
@@ -86,7 +85,8 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 	}
 
 	/** Ignore any warnings. */
-	public @Nullable Boolean getIgnorewarnings() {
+	@Nullable
+	public Boolean getIgnorewarnings() {
 		return this.ignorewarnings;
 	}
 
@@ -97,7 +97,8 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 	}
 
 	/** Rename subpages, if applicable. */
-	public @Nullable Boolean getMovesubpages() {
+	@Nullable
+	public Boolean getMovesubpages() {
 		return this.movesubpages;
 	}
 
@@ -108,7 +109,8 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 	}
 
 	/** Rename the talk page, if it exists. */
-	public @Nullable Boolean getMovetalk() {
+	@Nullable
+	public Boolean getMovetalk() {
 		return this.movetalk;
 	}
 
@@ -119,7 +121,8 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 	}
 
 	/** Don't create a redirect. */
-	public @Nullable Boolean getNoredirect() {
+	@Nullable
+	public Boolean getNoredirect() {
 		return this.noredirect;
 	}
 
@@ -130,7 +133,8 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 	}
 
 	/** Reason for the rename. */
-	public @Nullable String getReason() {
+	@Nullable
+	public String getReason() {
 		return this.reason;
 	}
 
@@ -156,7 +160,8 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 	 * Change tags to apply to the entry in the move log and to the null revision on the destination
 	 * page.
 	 */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -170,7 +175,8 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -187,7 +193,8 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 	 * Unconditionally add or remove the page from the current user's watchlist, use preferences
 	 * (ignored for bot users) or do not change watch.
 	 */
-	public @Nullable MoveWatchlist getWatchlist() {
+	@Nullable
+	public MoveWatchlist getWatchlist() {
 		return this.watchlist;
 	}
 
@@ -355,7 +362,7 @@ public class Move implements Module<ApiResponse>, TokenModule, MainActionModule<
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

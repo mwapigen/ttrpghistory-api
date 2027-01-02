@@ -1,24 +1,11 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
@@ -40,7 +27,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.WatchGenerator.Watc
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQueryQueryPage.php">includes/Api/ApiQueryQueryPage.php</a>
  */
-public class QueryQuerypage
+public final class QueryQuerypage
 		implements Module<ApiResponse>,
 				ImagerotateGeneratorModule<ApiResponse>,
 				PurgeGeneratorModule<ApiResponse>,
@@ -52,17 +39,23 @@ public class QueryQuerypage
 	/**
 	 * @param page The name of the special page. Note, this is case-sensitive.
 	 */
-	public static QueryQuerypage create(@NonNull QueryQuerypagePage page) {
+	public static QueryQuerypage create(QueryQuerypagePage page) {
+		if (page == null) {
+			throw new NullPointerException("page is marked non-null but is null");
+		}
 		return new QueryQuerypage(page);
 	}
 
-	private QueryQuerypage(@NonNull QueryQuerypagePage page) {
+	private QueryQuerypage(QueryQuerypagePage page) {
+		if (page == null) {
+			throw new NullPointerException("page is marked non-null but is null");
+		}
 		this.page = page;
 	}
 
-	private @Nullable Integer limit;
+	@Nullable private Integer limit;
 	private QueryQuerypagePage page;
-	private @Nullable Integer limitOverride;
+	@Nullable private Integer limitOverride;
 
 	/** Number of results to return. */
 	public QueryQuerypage limit(Integer limit) {
@@ -71,7 +64,8 @@ public class QueryQuerypage
 	}
 
 	/** Number of results to return. */
-	public @Nullable Integer getLimit() {
+	@Nullable
+	public Integer getLimit() {
 		return this.limit;
 	}
 
@@ -91,7 +85,8 @@ public class QueryQuerypage
 	}
 
 	@Override
-	public @Nullable Long requestedLimit() {
+	@Nullable
+	public Long requestedLimit() {
 		return limit == null ? null : limit.longValue();
 	}
 
@@ -150,7 +145,7 @@ public class QueryQuerypage
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

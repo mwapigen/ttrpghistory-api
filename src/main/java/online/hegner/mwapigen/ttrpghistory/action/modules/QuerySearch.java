@@ -1,24 +1,14 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
@@ -44,7 +34,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.WatchGenerator.Watc
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQuerySearch.php">includes/Api/ApiQuerySearch.php</a>
  */
-public class QuerySearch
+public final class QuerySearch
 		implements Module<ApiResponse>,
 				ImagerotateGeneratorModule<ApiResponse>,
 				PurgeGeneratorModule<ApiResponse>,
@@ -58,25 +48,31 @@ public class QuerySearch
 	 *	 string to invoke special search features, depending on what the wiki's search backend
 	 *	 implements.
 	 */
-	public static QuerySearch create(@NonNull String search) {
+	public static QuerySearch create(String search) {
+		if (search == null) {
+			throw new NullPointerException("search is marked non-null but is null");
+		}
 		return new QuerySearch(search);
 	}
 
-	private QuerySearch(@NonNull String search) {
+	private QuerySearch(String search) {
+		if (search == null) {
+			throw new NullPointerException("search is marked non-null but is null");
+		}
 		this.search = search;
 	}
 
-	private @Nullable Boolean enablerewrites;
-	private @Nullable List<QuerySearchInfo> info;
-	private @Nullable Boolean interwiki;
-	private @Nullable Integer limit;
-	private @Nullable List<NS> namespace;
-	private @Nullable List<QuerySearchProp> prop;
-	private @Nullable QuerySearchQiprofile qiprofile;
+	@Nullable private Boolean enablerewrites;
+	@Nullable private List<QuerySearchInfo> info;
+	@Nullable private Boolean interwiki;
+	@Nullable private Integer limit;
+	@Nullable private List<NS> namespace;
+	@Nullable private List<QuerySearchProp> prop;
+	@Nullable private QuerySearchQiprofile qiprofile;
 	private String search;
-	private @Nullable QuerySearchSort sort;
-	private @Nullable QuerySearchWhat what;
-	private @Nullable Integer limitOverride;
+	@Nullable private QuerySearchSort sort;
+	@Nullable private QuerySearchWhat what;
+	@Nullable private Integer limitOverride;
 
 	/**
 	 * Enable internal query rewriting. Some search backends can rewrite the query into another
@@ -91,7 +87,8 @@ public class QuerySearch
 	 * Enable internal query rewriting. Some search backends can rewrite the query into another
 	 * which is thought to provide better results, for instance by correcting spelling errors.
 	 */
-	public @Nullable Boolean getEnablerewrites() {
+	@Nullable
+	public Boolean getEnablerewrites() {
 		return this.enablerewrites;
 	}
 
@@ -108,7 +105,8 @@ public class QuerySearch
 	}
 
 	/** Which metadata to return. */
-	public @Nullable List<QuerySearchInfo> getInfo() {
+	@Nullable
+	public List<QuerySearchInfo> getInfo() {
 		return this.info;
 	}
 
@@ -119,7 +117,8 @@ public class QuerySearch
 	}
 
 	/** Include interwiki results in the search, if available. */
-	public @Nullable Boolean getInterwiki() {
+	@Nullable
+	public Boolean getInterwiki() {
 		return this.interwiki;
 	}
 
@@ -130,7 +129,8 @@ public class QuerySearch
 	}
 
 	/** How many total pages to return. */
-	public @Nullable Integer getLimit() {
+	@Nullable
+	public Integer getLimit() {
 		return this.limit;
 	}
 
@@ -147,7 +147,8 @@ public class QuerySearch
 	}
 
 	/** Search only within these namespaces. */
-	public @Nullable List<NS> getNamespace() {
+	@Nullable
+	public List<NS> getNamespace() {
 		return this.namespace;
 	}
 
@@ -164,7 +165,8 @@ public class QuerySearch
 	}
 
 	/** Which properties to return: */
-	public @Nullable List<QuerySearchProp> getProp() {
+	@Nullable
+	public List<QuerySearchProp> getProp() {
 		return this.prop;
 	}
 
@@ -175,7 +177,8 @@ public class QuerySearch
 	}
 
 	/** Query independent profile to use (affects ranking algorithm). */
-	public @Nullable QuerySearchQiprofile getQiprofile() {
+	@Nullable
+	public QuerySearchQiprofile getQiprofile() {
 		return this.qiprofile;
 	}
 
@@ -194,7 +197,8 @@ public class QuerySearch
 	}
 
 	/** Set the sort order of returned results. */
-	public @Nullable QuerySearchSort getSort() {
+	@Nullable
+	public QuerySearchSort getSort() {
 		return this.sort;
 	}
 
@@ -205,7 +209,8 @@ public class QuerySearch
 	}
 
 	/** Which type of search to perform. */
-	public @Nullable QuerySearchWhat getWhat() {
+	@Nullable
+	public QuerySearchWhat getWhat() {
 		return this.what;
 	}
 
@@ -220,7 +225,8 @@ public class QuerySearch
 	}
 
 	@Override
-	public @Nullable Long requestedLimit() {
+	@Nullable
+	public Long requestedLimit() {
 		return limit == null ? null : limit.longValue();
 	}
 
@@ -409,7 +415,7 @@ public class QuerySearch
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

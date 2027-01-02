@@ -1,18 +1,8 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /** Content model of the new content. */
-@Getter
-@RequiredArgsConstructor
 public enum ChangecontentmodelModel {
 	GADGETDEFINITION("GadgetDefinition", Site.SET_ALL),
 	GEOJSON("GeoJSON", Site.SET_ALL),
@@ -26,4 +16,17 @@ public enum ChangecontentmodelModel {
 	WIKITEXT("wikitext", Site.SET_ALL);
 	private final String jsonValue;
 	private final java.util.EnumSet<Site> supportedSites;
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private ChangecontentmodelModel(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
+	}
 }

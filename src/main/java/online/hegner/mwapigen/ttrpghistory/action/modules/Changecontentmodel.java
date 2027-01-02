@@ -1,24 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.ChangecontentmodelModel;
@@ -33,26 +24,32 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiChangeContentModel.php">includes/Api/ApiChangeContentModel.php</a>
  */
-public class Changecontentmodel
+public final class Changecontentmodel
 		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param model Content model of the new content.
 	 */
-	public static Changecontentmodel create(@NonNull ChangecontentmodelModel model) {
+	public static Changecontentmodel create(ChangecontentmodelModel model) {
+		if (model == null) {
+			throw new NullPointerException("model is marked non-null but is null");
+		}
 		return new Changecontentmodel(model);
 	}
 
-	private Changecontentmodel(@NonNull ChangecontentmodelModel model) {
+	private Changecontentmodel(ChangecontentmodelModel model) {
+		if (model == null) {
+			throw new NullPointerException("model is marked non-null but is null");
+		}
 		this.model = model;
 	}
 
-	private @Nullable Boolean bot;
+	@Nullable private Boolean bot;
 	private ChangecontentmodelModel model;
-	private @Nullable Long pageid;
-	private @Nullable String summary;
-	private @Nullable List<String> tags;
-	private @Nullable String title;
-	private @Nullable String token;
+	@Nullable private Long pageid;
+	@Nullable private String summary;
+	@Nullable private List<String> tags;
+	@Nullable private String title;
+	@Nullable private String token;
 
 	/** Mark the content model change with a bot flag. */
 	public Changecontentmodel bot(Boolean bot) {
@@ -61,7 +58,8 @@ public class Changecontentmodel
 	}
 
 	/** Mark the content model change with a bot flag. */
-	public @Nullable Boolean getBot() {
+	@Nullable
+	public Boolean getBot() {
 		return this.bot;
 	}
 
@@ -83,7 +81,8 @@ public class Changecontentmodel
 	 * Page ID of the page to change the contentmodel of. Cannot be used together with
 	 * <var>title</var>.
 	 */
-	public @Nullable Long getPageid() {
+	@Nullable
+	public Long getPageid() {
 		return this.pageid;
 	}
 
@@ -94,7 +93,8 @@ public class Changecontentmodel
 	}
 
 	/** Edit summary and log entry reason */
-	public @Nullable String getSummary() {
+	@Nullable
+	public String getSummary() {
 		return this.summary;
 	}
 
@@ -111,7 +111,8 @@ public class Changecontentmodel
 	}
 
 	/** Change tags to apply to the log entry and edit. */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -128,7 +129,8 @@ public class Changecontentmodel
 	 * Title of the page to change the contentmodel of. Cannot be used together with
 	 * <var>pageid</var>.
 	 */
-	public @Nullable String getTitle() {
+	@Nullable
+	public String getTitle() {
 		return this.title;
 	}
 
@@ -137,7 +139,8 @@ public class Changecontentmodel
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -253,7 +256,7 @@ public class Changecontentmodel
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

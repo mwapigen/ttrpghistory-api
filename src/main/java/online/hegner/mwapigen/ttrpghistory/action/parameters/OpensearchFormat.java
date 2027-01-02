@@ -1,18 +1,8 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /** The format of the output. */
-@Getter
-@RequiredArgsConstructor
 public enum OpensearchFormat {
 	JSON("json", Site.SET_ALL),
 	JSONFM("jsonfm", Site.SET_ALL),
@@ -20,4 +10,17 @@ public enum OpensearchFormat {
 	XMLFM("xmlfm", Site.SET_ALL);
 	private final String jsonValue;
 	private final java.util.EnumSet<Site> supportedSites;
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private OpensearchFormat(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
+	}
 }

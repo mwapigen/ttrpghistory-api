@@ -1,43 +1,43 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryList.QueryListModule;
 
-/** List number of edits of given users. */
-public class QueryEditcount implements Module<ApiResponse>, QueryListModule<ApiResponse> {
+/**
+ * List number of edits of given users.
+ *
+ * <p>Extension: EditCountNeue 0.4.3
+ */
+public final class QueryEditcount implements Module<ApiResponse>, QueryListModule<ApiResponse> {
 	/**
 	 * @param user The users to retrieve number of edits for.
 	 */
-	public static QueryEditcount create(@NonNull String user) {
+	public static QueryEditcount create(String user) {
+		if (user == null) {
+			throw new NullPointerException("user is marked non-null but is null");
+		}
 		return new QueryEditcount(user);
 	}
 
-	private QueryEditcount(@NonNull String user) {
+	private QueryEditcount(String user) {
+		if (user == null) {
+			throw new NullPointerException("user is marked non-null but is null");
+		}
 		this.user = List.of(user);
 	}
 
-	private @Nullable List<NS> namespace;
+	@Nullable private List<NS> namespace;
 	private List<String> user;
 
 	/** Only list number of edits in these namespaces. */
@@ -53,7 +53,8 @@ public class QueryEditcount implements Module<ApiResponse>, QueryListModule<ApiR
 	}
 
 	/** Only list number of edits in these namespaces. */
-	public @Nullable List<NS> getNamespace() {
+	@Nullable
+	public List<NS> getNamespace() {
 		return this.namespace;
 	}
 
@@ -127,7 +128,7 @@ public class QueryEditcount implements Module<ApiResponse>, QueryListModule<ApiR
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

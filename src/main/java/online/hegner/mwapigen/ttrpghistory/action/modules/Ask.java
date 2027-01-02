@@ -1,43 +1,40 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.AskApi_version;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
 
-/** API module to query Semantic MediaWiki using the ask language. */
-public class Ask implements Module<ApiResponse>, MainActionModule<ApiResponse> {
+/**
+ * API module to query Semantic MediaWiki using the ask language.
+ *
+ * <p>Extension: Semantic MediaWiki 7.4.1
+ */
+public final class Ask implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param query The query string in ask-language
 	 */
-	public static Ask create(@NonNull String query) {
+	public static Ask create(String query) {
+		if (query == null) {
+			throw new NullPointerException("query is marked non-null but is null");
+		}
 		return new Ask(query);
 	}
 
-	private Ask(@NonNull String query) {
+	private Ask(String query) {
+		if (query == null) {
+			throw new NullPointerException("query is marked non-null but is null");
+		}
 		this.query = query;
 	}
 
-	private @Nullable AskApi_version api_version;
+	@Nullable private AskApi_version api_version;
 	private String query;
 
 	public Ask api_version(AskApi_version api_version) {
@@ -45,7 +42,8 @@ public class Ask implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 		return this;
 	}
 
-	public @Nullable AskApi_version getApi_version() {
+	@Nullable
+	public AskApi_version getApi_version() {
 		return this.api_version;
 	}
 
@@ -97,7 +95,7 @@ public class Ask implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

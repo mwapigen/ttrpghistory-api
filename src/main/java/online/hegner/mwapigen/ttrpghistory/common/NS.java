@@ -2,8 +2,6 @@ package online.hegner.mwapigen.ttrpghistory.common;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import lombok.RequiredArgsConstructor;
-import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Locale;
@@ -11,8 +9,6 @@ import java.util.Map;
 import java.util.function.Function;
 import online.hegner.mwapigen.ttrpghistory.Site;
 
-@Getter
-@RequiredArgsConstructor
 public enum NS {
 	MEDIA(-2, false, "Media:", "Media", null, null),
 	SPECIAL(-1, false, "Special:", "Special", null, null),
@@ -81,8 +77,8 @@ public enum NS {
 	private final boolean talk;
 	private final String prefix;
 	private final String label;
-	private final @Nullable Function<Site, String> alternativeLabels;
-	private final @Nullable Function<Site, String> alternativePrefixes;
+	@Nullable private final Function<Site, String> alternativeLabels;
+	@Nullable private final Function<Site, String> alternativePrefixes;
 
 	@JsonValue
 	public int getJsonValue() {
@@ -90,7 +86,8 @@ public enum NS {
 	}
 
 	@JsonCreator
-	public static @Nullable NS fromJson(int id) {
+	@Nullable
+	public static NS fromJson(int id) {
 		try {
 			return fromId(id);
 		} catch (IllegalArgumentException e) {
@@ -150,8 +147,50 @@ public enum NS {
 		return result;
 	}
 
-	public static @Nullable NS fromNameOrNull(String name) {
+	@Nullable
+	public static NS fromNameOrNull(String name) {
 		if (name == null) return null;
 		return BY_NAME.get(name.strip().toLowerCase(Locale.ROOT));
+	}
+
+	public int getId() {
+		return this.id;
+	}
+
+	public boolean isTalk() {
+		return this.talk;
+	}
+
+	public String getPrefix() {
+		return this.prefix;
+	}
+
+	public String getLabel() {
+		return this.label;
+	}
+
+	@Nullable
+	public Function<Site, String> getAlternativeLabels() {
+		return this.alternativeLabels;
+	}
+
+	@Nullable
+	public Function<Site, String> getAlternativePrefixes() {
+		return this.alternativePrefixes;
+	}
+
+	private NS(
+			int id,
+			boolean talk,
+			String prefix,
+			String label,
+			@Nullable Function<Site, String> alternativeLabels,
+			@Nullable Function<Site, String> alternativePrefixes) {
+		this.id = id;
+		this.talk = talk;
+		this.prefix = prefix;
+		this.label = label;
+		this.alternativeLabels = alternativeLabels;
+		this.alternativePrefixes = alternativePrefixes;
 	}
 }

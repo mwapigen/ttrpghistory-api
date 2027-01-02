@@ -1,24 +1,13 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
@@ -32,28 +21,46 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiEmailUser.php">includes/Api/ApiEmailUser.php</a>
  */
-public class Emailuser implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
+public final class Emailuser
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param subject Subject header.
 	 * @param target User to send the email to.
 	 * @param text Email body.
 	 */
-	public static Emailuser create(
-			@NonNull String subject, @NonNull String target, @NonNull String text) {
+	public static Emailuser create(String subject, String target, String text) {
+		if (subject == null) {
+			throw new NullPointerException("subject is marked non-null but is null");
+		}
+		if (target == null) {
+			throw new NullPointerException("target is marked non-null but is null");
+		}
+		if (text == null) {
+			throw new NullPointerException("text is marked non-null but is null");
+		}
 		return new Emailuser(subject, target, text);
 	}
 
-	private Emailuser(@NonNull String subject, @NonNull String target, @NonNull String text) {
+	private Emailuser(String subject, String target, String text) {
+		if (subject == null) {
+			throw new NullPointerException("subject is marked non-null but is null");
+		}
+		if (target == null) {
+			throw new NullPointerException("target is marked non-null but is null");
+		}
+		if (text == null) {
+			throw new NullPointerException("text is marked non-null but is null");
+		}
 		this.subject = subject;
 		this.target = target;
 		this.text = text;
 	}
 
-	private @Nullable Boolean ccme;
+	@Nullable private Boolean ccme;
 	private String subject;
 	private String target;
 	private String text;
-	private @Nullable String token;
+	@Nullable private String token;
 
 	/** Send a copy of this mail to me. */
 	public Emailuser ccme(Boolean ccme) {
@@ -62,7 +69,8 @@ public class Emailuser implements Module<ApiResponse>, TokenModule, MainActionMo
 	}
 
 	/** Send a copy of this mail to me. */
-	public @Nullable Boolean getCcme() {
+	@Nullable
+	public Boolean getCcme() {
 		return this.ccme;
 	}
 
@@ -86,7 +94,8 @@ public class Emailuser implements Module<ApiResponse>, TokenModule, MainActionMo
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -173,7 +182,7 @@ public class Emailuser implements Module<ApiResponse>, TokenModule, MainActionMo
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

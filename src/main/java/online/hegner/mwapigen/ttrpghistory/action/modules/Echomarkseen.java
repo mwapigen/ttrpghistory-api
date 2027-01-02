@@ -1,24 +1,11 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.EchomarkseenTimestampFormat;
@@ -28,22 +15,30 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
 /**
  * Mark notifications as seen for the current user.
  *
+ * <p>Extension: Echo (version unknown)
+ *
  * <p>API documentation: <a
  * href="https://www.mediawiki.org/wiki/Special:MyLanguage/Echo_(Notifications)/API">https://www.mediawiki.org/wiki/Special:MyLanguage/Echo_(Notifications)/API</a>
  */
-public class Echomarkseen implements Module<ApiResponse>, MainActionModule<ApiResponse> {
+public final class Echomarkseen implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param type Type of notifications to mark as seen: 'alert', 'message' or 'all'.
 	 */
-	public static Echomarkseen create(@NonNull EchomarkseenType type) {
+	public static Echomarkseen create(EchomarkseenType type) {
+		if (type == null) {
+			throw new NullPointerException("type is marked non-null but is null");
+		}
 		return new Echomarkseen(type);
 	}
 
-	private Echomarkseen(@NonNull EchomarkseenType type) {
+	private Echomarkseen(EchomarkseenType type) {
+		if (type == null) {
+			throw new NullPointerException("type is marked non-null but is null");
+		}
 		this.type = type;
 	}
 
-	private @Nullable EchomarkseenTimestampFormat timestampFormat;
+	@Nullable private EchomarkseenTimestampFormat timestampFormat;
 	private EchomarkseenType type;
 
 	/**
@@ -61,7 +56,8 @@ public class Echomarkseen implements Module<ApiResponse>, MainActionModule<ApiRe
 	 * clients should switch to 'ISO_8601'. This parameter will be removed, and 'ISO_8601' will
 	 * become the only output format.
 	 */
-	public @Nullable EchomarkseenTimestampFormat getTimestampFormat() {
+	@Nullable
+	public EchomarkseenTimestampFormat getTimestampFormat() {
 		return this.timestampFormat;
 	}
 
@@ -115,7 +111,7 @@ public class Echomarkseen implements Module<ApiResponse>, MainActionModule<ApiRe
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

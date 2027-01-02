@@ -1,21 +1,11 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /**
  * Language code of the language to change the page to. Use <kbd>default</kbd> to reset the page to
  * the wiki's default content language.
  */
-@Getter
-@RequiredArgsConstructor
 public enum SetpagelanguageLang {
 	AAE("aae", Site.SET_ALL),
 	AB("ab", Site.SET_ALL),
@@ -546,4 +536,17 @@ public enum SetpagelanguageLang {
 	ZU("zu", Site.SET_ALL);
 	private final String jsonValue;
 	private final java.util.EnumSet<Site> supportedSites;
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private SetpagelanguageLang(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
+	}
 }

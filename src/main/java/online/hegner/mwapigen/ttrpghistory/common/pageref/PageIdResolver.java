@@ -4,12 +4,11 @@ import online.hegner.mwapigen.ttrpghistory.Site;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A site-bound resolver for page ids and titles. Implemented by the generated
- * executor, which is created for one {@link Site}; resolution uses the
- * per-site cache owned by that executor. Implementations must be thread-safe.
+ * A site-bound resolver for page ids and titles. Implemented by the generated executor, which is
+ * created for one {@link Site}; resolution uses the per-site cache owned by that executor.
+ * Implementations must be thread-safe.
  */
 public interface PageIdResolver {
-
 	/** the site this resolver belongs to */
 	public Site getSite();
 

@@ -1,24 +1,13 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.SmwtaskTask;
@@ -28,24 +17,33 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * API module to execute Semantic MediaWiki related tasks (for internal use only, not for public
  * use).
  *
+ * <p>Extension: Semantic MediaWiki 7.4.1
+ *
  * <p>API documentation: <a
  * href="https://www.semantic-mediawiki.org/wiki/Help:API:smwtask">https://www.semantic-mediawiki.org/wiki/Help:API:smwtask</a>
  */
-public class Smwtask implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
+public final class Smwtask
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param task Defines the task type
 	 */
-	public static Smwtask create(@NonNull SmwtaskTask task) {
+	public static Smwtask create(SmwtaskTask task) {
+		if (task == null) {
+			throw new NullPointerException("task is marked non-null but is null");
+		}
 		return new Smwtask(task);
 	}
 
-	private Smwtask(@NonNull SmwtaskTask task) {
+	private Smwtask(SmwtaskTask task) {
+		if (task == null) {
+			throw new NullPointerException("task is marked non-null but is null");
+		}
 		this.task = task;
 	}
 
-	private @Nullable String params;
+	@Nullable private String params;
 	private SmwtaskTask task;
-	private @Nullable String token;
+	@Nullable private String token;
 
 	/** JSON encoded parameters that match the selected task type requirement */
 	public Smwtask params(String params) {
@@ -54,7 +52,8 @@ public class Smwtask implements Module<ApiResponse>, TokenModule, MainActionModu
 	}
 
 	/** JSON encoded parameters that match the selected task type requirement */
-	public @Nullable String getParams() {
+	@Nullable
+	public String getParams() {
 		return this.params;
 	}
 
@@ -68,7 +67,8 @@ public class Smwtask implements Module<ApiResponse>, TokenModule, MainActionModu
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -129,7 +129,7 @@ public class Smwtask implements Module<ApiResponse>, TokenModule, MainActionModu
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

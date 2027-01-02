@@ -1,24 +1,13 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.EchocreateeventSection;
@@ -27,10 +16,12 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
 /**
  * Manually trigger a notification to a user
  *
+ * <p>Extension: Echo (version unknown)
+ *
  * <p>API documentation: <a
  * href="https://www.mediawiki.org/wiki/Special:MyLanguage/Echo_(Notifications)/API">https://www.mediawiki.org/wiki/Special:MyLanguage/Echo_(Notifications)/API</a>
  */
-public class Echocreateevent
+public final class Echocreateevent
 		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param content Body content of the notification
@@ -38,28 +29,41 @@ public class Echocreateevent
 	 * @param section Section where notification would be delivered
 	 */
 	public static Echocreateevent create(
-			@NonNull String content,
-			@NonNull String header,
-			@NonNull EchocreateeventSection section) {
+			String content, String header, EchocreateeventSection section) {
+		if (content == null) {
+			throw new NullPointerException("content is marked non-null but is null");
+		}
+		if (header == null) {
+			throw new NullPointerException("header is marked non-null but is null");
+		}
+		if (section == null) {
+			throw new NullPointerException("section is marked non-null but is null");
+		}
 		return new Echocreateevent(content, header, section);
 	}
 
-	private Echocreateevent(
-			@NonNull String content,
-			@NonNull String header,
-			@NonNull EchocreateeventSection section) {
+	private Echocreateevent(String content, String header, EchocreateeventSection section) {
+		if (content == null) {
+			throw new NullPointerException("content is marked non-null but is null");
+		}
+		if (header == null) {
+			throw new NullPointerException("header is marked non-null but is null");
+		}
+		if (section == null) {
+			throw new NullPointerException("section is marked non-null but is null");
+		}
 		this.content = content;
 		this.header = header;
 		this.section = section;
 	}
 
 	private String content;
-	private @Nullable Boolean email;
+	@Nullable private Boolean email;
 	private String header;
-	private @Nullable String page;
+	@Nullable private String page;
 	private EchocreateeventSection section;
-	private @Nullable String token;
-	private @Nullable String user;
+	@Nullable private String token;
+	@Nullable private String user;
 
 	/** Body content of the notification */
 	public String getContent() {
@@ -73,7 +77,8 @@ public class Echocreateevent
 	}
 
 	/** Whether to send an email as well */
-	public @Nullable Boolean getEmail() {
+	@Nullable
+	public Boolean getEmail() {
 		return this.email;
 	}
 
@@ -89,7 +94,8 @@ public class Echocreateevent
 	}
 
 	/** Page to link to in the notification */
-	public @Nullable String getPage() {
+	@Nullable
+	public String getPage() {
 		return this.page;
 	}
 
@@ -103,7 +109,8 @@ public class Echocreateevent
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -114,7 +121,8 @@ public class Echocreateevent
 	}
 
 	/** User to send the notification to */
-	public @Nullable String getUser() {
+	@Nullable
+	public String getUser() {
 		return this.user;
 	}
 
@@ -227,7 +235,7 @@ public class Echocreateevent
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

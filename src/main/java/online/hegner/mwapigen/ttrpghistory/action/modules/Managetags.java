@@ -1,24 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.ManagetagsOperation;
@@ -33,7 +24,8 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiManageTags.php">includes/Api/ApiManageTags.php</a>
  */
-public class Managetags implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
+public final class Managetags
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param operation Which operation to perform:
 	 * @param tag Tag to create, delete, activate or deactivate. For tag creation, the tag must not
@@ -41,21 +33,33 @@ public class Managetags implements Module<ApiResponse>, TokenModule, MainActionM
 	 *	 not be in use by an extension. For tag deactivation, the tag must be currently active and
 	 *	 manually defined.
 	 */
-	public static Managetags create(@NonNull ManagetagsOperation operation, @NonNull String tag) {
+	public static Managetags create(ManagetagsOperation operation, String tag) {
+		if (operation == null) {
+			throw new NullPointerException("operation is marked non-null but is null");
+		}
+		if (tag == null) {
+			throw new NullPointerException("tag is marked non-null but is null");
+		}
 		return new Managetags(operation, tag);
 	}
 
-	private Managetags(@NonNull ManagetagsOperation operation, @NonNull String tag) {
+	private Managetags(ManagetagsOperation operation, String tag) {
+		if (operation == null) {
+			throw new NullPointerException("operation is marked non-null but is null");
+		}
+		if (tag == null) {
+			throw new NullPointerException("tag is marked non-null but is null");
+		}
 		this.operation = operation;
 		this.tag = tag;
 	}
 
-	private @Nullable Boolean ignorewarnings;
+	@Nullable private Boolean ignorewarnings;
 	private ManagetagsOperation operation;
-	private @Nullable String reason;
+	@Nullable private String reason;
 	private String tag;
-	private @Nullable List<String> tags;
-	private @Nullable String token;
+	@Nullable private List<String> tags;
+	@Nullable private String token;
 
 	/** Whether to ignore any warnings that are issued during the operation. */
 	public Managetags ignorewarnings(Boolean ignorewarnings) {
@@ -64,7 +68,8 @@ public class Managetags implements Module<ApiResponse>, TokenModule, MainActionM
 	}
 
 	/** Whether to ignore any warnings that are issued during the operation. */
-	public @Nullable Boolean getIgnorewarnings() {
+	@Nullable
+	public Boolean getIgnorewarnings() {
 		return this.ignorewarnings;
 	}
 
@@ -80,7 +85,8 @@ public class Managetags implements Module<ApiResponse>, TokenModule, MainActionM
 	}
 
 	/** An optional reason for creating, deleting, activating or deactivating the tag. */
-	public @Nullable String getReason() {
+	@Nullable
+	public String getReason() {
 		return this.reason;
 	}
 
@@ -106,7 +112,8 @@ public class Managetags implements Module<ApiResponse>, TokenModule, MainActionM
 	}
 
 	/** Change tags to apply to the entry in the tag management log. */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -115,7 +122,8 @@ public class Managetags implements Module<ApiResponse>, TokenModule, MainActionM
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -218,7 +226,7 @@ public class Managetags implements Module<ApiResponse>, TokenModule, MainActionM
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

@@ -1,21 +1,12 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /**
  * Show only items that meet these criteria. For example, to see only indefinite blocks on IP
  * addresses, set <kbd>bkshow=ip|!temp</kbd>.
  */
-@Getter
-@RequiredArgsConstructor
 public enum QueryBlocksShow {
 	NOT_ACCOUNT("!account", Site.SET_ALL),
 	NOT_IP("!ip", Site.SET_ALL),
@@ -78,5 +69,18 @@ public enum QueryBlocksShow {
 			set.add(TEMP);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private QueryBlocksShow(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
 	}
 }

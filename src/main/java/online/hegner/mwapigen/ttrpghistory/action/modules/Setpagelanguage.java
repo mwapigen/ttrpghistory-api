@@ -1,24 +1,15 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.SetpagelanguageLang;
@@ -33,26 +24,32 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiSetPageLanguage.php">includes/Api/ApiSetPageLanguage.php</a>
  */
-public class Setpagelanguage
+public final class Setpagelanguage
 		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param lang Language code of the language to change the page to. Use <kbd>default</kbd> to
 	 *	 reset the page to the wiki's default content language.
 	 */
-	public static Setpagelanguage create(@NonNull SetpagelanguageLang lang) {
+	public static Setpagelanguage create(SetpagelanguageLang lang) {
+		if (lang == null) {
+			throw new NullPointerException("lang is marked non-null but is null");
+		}
 		return new Setpagelanguage(lang);
 	}
 
-	private Setpagelanguage(@NonNull SetpagelanguageLang lang) {
+	private Setpagelanguage(SetpagelanguageLang lang) {
+		if (lang == null) {
+			throw new NullPointerException("lang is marked non-null but is null");
+		}
 		this.lang = lang;
 	}
 
 	private SetpagelanguageLang lang;
-	private @Nullable Long pageid;
-	private @Nullable String reason;
-	private @Nullable List<String> tags;
-	private @Nullable String title;
-	private @Nullable String token;
+	@Nullable private Long pageid;
+	@Nullable private String reason;
+	@Nullable private List<String> tags;
+	@Nullable private String title;
+	@Nullable private String token;
 
 	/**
 	 * Language code of the language to change the page to. Use <kbd>default</kbd> to reset the page
@@ -75,7 +72,8 @@ public class Setpagelanguage
 	 * Page ID of the page whose language you wish to change. Cannot be used together with
 	 * <var>title</var>.
 	 */
-	public @Nullable Long getPageid() {
+	@Nullable
+	public Long getPageid() {
 		return this.pageid;
 	}
 
@@ -86,7 +84,8 @@ public class Setpagelanguage
 	}
 
 	/** Reason for the change. */
-	public @Nullable String getReason() {
+	@Nullable
+	public String getReason() {
 		return this.reason;
 	}
 
@@ -103,7 +102,8 @@ public class Setpagelanguage
 	}
 
 	/** Change tags to apply to the log entry resulting from this action. */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -120,7 +120,8 @@ public class Setpagelanguage
 	 * Title of the page whose language you wish to change. Cannot be used together with
 	 * <var>pageid</var>.
 	 */
-	public @Nullable String getTitle() {
+	@Nullable
+	public String getTitle() {
 		return this.title;
 	}
 
@@ -129,7 +130,8 @@ public class Setpagelanguage
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -232,7 +234,7 @@ public class Setpagelanguage
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

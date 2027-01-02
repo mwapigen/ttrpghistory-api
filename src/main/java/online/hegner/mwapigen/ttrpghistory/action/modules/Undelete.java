@@ -1,24 +1,16 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
 import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.UndeleteWatchlist;
@@ -33,26 +25,33 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActi
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiUndelete.php">includes/Api/ApiUndelete.php</a>
  */
-public class Undelete implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
+public final class Undelete
+		implements Module<ApiResponse>, TokenModule, MainActionModule<ApiResponse> {
 	/**
 	 * @param title Title of the page to undelete.
 	 */
-	public static Undelete create(@NonNull String title) {
+	public static Undelete create(String title) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		return new Undelete(title);
 	}
 
-	private Undelete(@NonNull String title) {
+	private Undelete(String title) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		this.title = title;
 	}
 
-	private @Nullable List<Long> fileids;
-	private @Nullable String reason;
-	private @Nullable List<String> tags;
-	private @Nullable List<Instant> timestamps;
+	@Nullable private List<Long> fileids;
+	@Nullable private String reason;
+	@Nullable private List<String> tags;
+	@Nullable private List<Instant> timestamps;
 	private String title;
-	private @Nullable String token;
-	private @Nullable Boolean undeletetalk;
-	private @Nullable UndeleteWatchlist watchlist;
+	@Nullable private String token;
+	@Nullable private Boolean undeletetalk;
+	@Nullable private UndeleteWatchlist watchlist;
 
 	/**
 	 * IDs of the file revisions to restore. If both <var>timestamps</var> and <var>fileids</var>
@@ -76,7 +75,8 @@ public class Undelete implements Module<ApiResponse>, TokenModule, MainActionMod
 	 * IDs of the file revisions to restore. If both <var>timestamps</var> and <var>fileids</var>
 	 * are empty, all will be restored.
 	 */
-	public @Nullable List<Long> getFileids() {
+	@Nullable
+	public List<Long> getFileids() {
 		return this.fileids;
 	}
 
@@ -87,7 +87,8 @@ public class Undelete implements Module<ApiResponse>, TokenModule, MainActionMod
 	}
 
 	/** Reason for restoring. */
-	public @Nullable String getReason() {
+	@Nullable
+	public String getReason() {
 		return this.reason;
 	}
 
@@ -104,7 +105,8 @@ public class Undelete implements Module<ApiResponse>, TokenModule, MainActionMod
 	}
 
 	/** Change tags to apply to the entry in the deletion log. */
-	public @Nullable List<String> getTags() {
+	@Nullable
+	public List<String> getTags() {
 		return this.tags;
 	}
 
@@ -130,7 +132,8 @@ public class Undelete implements Module<ApiResponse>, TokenModule, MainActionMod
 	 * Timestamps of the revisions to undelete. If both <var>timestamps</var> and <var>fileids</var>
 	 * are empty, all will be undeleted.
 	 */
-	public @Nullable List<Instant> getTimestamps() {
+	@Nullable
+	public List<Instant> getTimestamps() {
 		return this.timestamps;
 	}
 
@@ -144,7 +147,8 @@ public class Undelete implements Module<ApiResponse>, TokenModule, MainActionMod
 		return this;
 	}
 
-	public @Nullable String getToken() {
+	@Nullable
+	public String getToken() {
 		return this.token;
 	}
 
@@ -155,7 +159,8 @@ public class Undelete implements Module<ApiResponse>, TokenModule, MainActionMod
 	}
 
 	/** Undelete all revisions of the associated talk page, if any. */
-	public @Nullable Boolean getUndeletetalk() {
+	@Nullable
+	public Boolean getUndeletetalk() {
 		return this.undeletetalk;
 	}
 
@@ -172,7 +177,8 @@ public class Undelete implements Module<ApiResponse>, TokenModule, MainActionMod
 	 * Unconditionally add or remove the page from the current user's watchlist, use preferences
 	 * (ignored for bot users) or do not change watch.
 	 */
-	public @Nullable UndeleteWatchlist getWatchlist() {
+	@Nullable
+	public UndeleteWatchlist getWatchlist() {
 		return this.watchlist;
 	}
 
@@ -323,7 +329,7 @@ public class Undelete implements Module<ApiResponse>, TokenModule, MainActionMod
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

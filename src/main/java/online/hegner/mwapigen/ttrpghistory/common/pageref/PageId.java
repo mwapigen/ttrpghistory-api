@@ -1,27 +1,21 @@
 package online.hegner.mwapigen.ttrpghistory.common.pageref;
 
 import java.util.Objects;
-
 import online.hegner.mwapigen.ttrpghistory.Site;
-import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * A site-bound MediaWiki page id.
  *
- * <p>A page id alone identifies a page on one site; use the resolver-aware
- * {@link #toTitle(PageIdResolver)} or {@link #toFull(PageIdResolver)} methods
- * to resolve its title and obtain a {@link PageRefFull}.
+ * <p>A page id alone identifies a page on one site; use the resolver-aware {@link
+ * #toTitle(PageIdResolver)} or {@link #toFull(PageIdResolver)} methods to resolve its title and
+ * obtain a {@link PageRefFull}.
  */
 @JsonDeserialize(as = PageIdImpl.class)
 @JsonSerialize(as = PageIdImpl.class)
-public sealed interface PageId extends PageRef
-		permits PageIdImpl, PageRefFull {
-
-	/**
-	 * {@inheritDoc}
-	 */
+public sealed interface PageId extends PageRef permits PageIdImpl, PageRefFull {
+	/** {@inheritDoc} */
 	@Override
 	public Site getSite();
 
@@ -32,9 +26,7 @@ public sealed interface PageId extends PageRef
 	 */
 	public int getId();
 
-	/**
-	 * {@inheritDoc}
-	 */
+	/** {@inheritDoc} */
 	@Override
 	default PageId toId(PageIdResolver client) {
 		Objects.requireNonNull(client, "client");
@@ -42,8 +34,8 @@ public sealed interface PageId extends PageRef
 	}
 
 	/**
-	 * Resolves the title for this id through the site-bound resolver/cache and
-	 * returns a full reference. Throws when the title cannot be resolved.
+	 * Resolves the title for this id through the site-bound resolver/cache and returns a full
+	 * reference. Throws when the title cannot be resolved.
 	 *
 	 * @param client the site-bound resolver/cache
 	 * @return the full page reference
@@ -53,14 +45,13 @@ public sealed interface PageId extends PageRef
 	default PageRefFull toTitle(PageIdResolver client) {
 		Objects.requireNonNull(client, "client");
 		var title = client.resolveTitle(this);
-		if(title == null)
-			throw new IllegalStateException("Could not resolve title for page id "+getId()+" on "+getSite());
+		if (title == null)
+			throw new IllegalStateException(
+					"Could not resolve title for page id " + getId() + " on " + getSite());
 		return PageRef.of(getSite(), getId(), title);
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
+	/** {@inheritDoc} */
 	@Override
 	default PageRefFull toFull(PageIdResolver client) {
 		return toTitle(client);

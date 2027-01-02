@@ -2,20 +2,16 @@ package online.hegner.mwapigen.ttrpghistory.common;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import lombok.RequiredArgsConstructor;
-import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.Site;
 
-@Getter
-@RequiredArgsConstructor
 public enum Interwiki {
 	PFW("pfw", "https://pathfinderwiki.com/wiki/$1", Site.PF),
 	SFW("sfw", "https://starfinderwiki.com/wiki/$1", Site.SF),
 	WIKIPEDIA("wikipedia", "https://en.wikipedia.org/wiki/$1", null);
 	private final String prefix;
 	private final String url;
-	private final @Nullable Site site;
+	@Nullable private final Site site;
 
 	@JsonValue
 	public String getJsonValue() {
@@ -33,10 +29,30 @@ public enum Interwiki {
 		return res;
 	}
 
-	public static @Nullable Interwiki fromPrefixOrNull(String prefix) {
+	@Nullable
+	public static Interwiki fromPrefixOrNull(String prefix) {
 		if (prefix == null) return null;
 		var key = prefix.strip();
 		for (var iw : values()) if (iw.prefix.equalsIgnoreCase(key)) return iw;
 		return null;
+	}
+
+	public String getPrefix() {
+		return this.prefix;
+	}
+
+	public String getUrl() {
+		return this.url;
+	}
+
+	@Nullable
+	public Site getSite() {
+		return this.site;
+	}
+
+	private Interwiki(String prefix, String url, @Nullable Site site) {
+		this.prefix = prefix;
+		this.url = url;
+		this.site = site;
 	}
 }

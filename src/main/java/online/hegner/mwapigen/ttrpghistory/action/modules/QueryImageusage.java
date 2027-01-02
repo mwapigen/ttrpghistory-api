@@ -1,22 +1,14 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
 import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
@@ -41,7 +33,7 @@ import online.hegner.mwapigen.ttrpghistory.action.parameters.WatchGenerator.Watc
  * <p>MediaWiki source: <a
  * href="https://github.com/wikimedia/mediawiki/blob/master/includes/Api/ApiQueryBacklinks.php">includes/Api/ApiQueryBacklinks.php</a>
  */
-public class QueryImageusage
+public final class QueryImageusage
 		implements Module<ApiResponse>,
 				ImagerotateGeneratorModule<ApiResponse>,
 				PurgeGeneratorModule<ApiResponse>,
@@ -53,20 +45,26 @@ public class QueryImageusage
 	/**
 	 * @param title Title to search. Cannot be used together with iupageid.
 	 */
-	public static QueryImageusage create(@NonNull MWRef title) {
+	public static QueryImageusage create(MWRef title) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		return new QueryImageusage(title);
 	}
 
-	private QueryImageusage(@NonNull MWRef title) {
+	private QueryImageusage(MWRef title) {
+		if (title == null) {
+			throw new NullPointerException("title is marked non-null but is null");
+		}
 		this.title = title;
 	}
 
-	private @Nullable QueryImageusageDir dir;
-	private @Nullable QueryImageusageFilterredir filterredir;
-	private @Nullable Integer limit;
-	private @Nullable List<NS> namespace;
-	private @Nullable Boolean redirect;
-	private @Nullable Integer limitOverride;
+	@Nullable private QueryImageusageDir dir;
+	@Nullable private QueryImageusageFilterredir filterredir;
+	@Nullable private Integer limit;
+	@Nullable private List<NS> namespace;
+	@Nullable private Boolean redirect;
+	@Nullable private Integer limitOverride;
 	private MWRef title;
 
 	/** The direction in which to list. */
@@ -76,7 +74,8 @@ public class QueryImageusage
 	}
 
 	/** The direction in which to list. */
-	public @Nullable QueryImageusageDir getDir() {
+	@Nullable
+	public QueryImageusageDir getDir() {
 		return this.dir;
 	}
 
@@ -93,7 +92,8 @@ public class QueryImageusage
 	 * How to filter for redirects. If set to nonredirects when iuredirect is enabled, this is only
 	 * applied to the second level.
 	 */
-	public @Nullable QueryImageusageFilterredir getFilterredir() {
+	@Nullable
+	public QueryImageusageFilterredir getFilterredir() {
 		return this.filterredir;
 	}
 
@@ -110,7 +110,8 @@ public class QueryImageusage
 	 * How many total pages to return. If <var>iuredirect</var> is enabled, the limit applies to
 	 * each level separately (which means up to 2 * <var>iulimit</var> results may be returned).
 	 */
-	public @Nullable Integer getLimit() {
+	@Nullable
+	public Integer getLimit() {
 		return this.limit;
 	}
 
@@ -127,7 +128,8 @@ public class QueryImageusage
 	}
 
 	/** The namespace to enumerate. */
-	public @Nullable List<NS> getNamespace() {
+	@Nullable
+	public List<NS> getNamespace() {
 		return this.namespace;
 	}
 
@@ -144,7 +146,8 @@ public class QueryImageusage
 	 * If linking page is a redirect, find all pages that link to that redirect as well. Maximum
 	 * limit is halved.
 	 */
-	public @Nullable Boolean getRedirect() {
+	@Nullable
+	public Boolean getRedirect() {
 		return this.redirect;
 	}
 
@@ -163,7 +166,8 @@ public class QueryImageusage
 	}
 
 	@Override
-	public @Nullable Long requestedLimit() {
+	@Nullable
+	public Long requestedLimit() {
 		return limit == null ? null : limit.longValue();
 	}
 
@@ -286,7 +290,7 @@ public class QueryImageusage
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

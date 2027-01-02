@@ -2,50 +2,24 @@ package online.hegner.mwapigen.ttrpghistory;
 
 import java.io.Closeable;
 import java.io.IOException;
-
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-
-import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.ActionClient;
 import online.hegner.mwapigen.ttrpghistory.action.ActionExecutor;
-import online.hegner.mwapigen.ttrpghistory.action.ActionExecutor.RequestResult;
-import online.hegner.mwapigen.ttrpghistory.action.modules.Edit;
-import online.hegner.mwapigen.ttrpghistory.action.modules.Parse;
-import online.hegner.mwapigen.ttrpghistory.action.modules.Query;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.EditContentmodel;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.ParseProp;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryProp.QueryPropModule;
-import online.hegner.mwapigen.ttrpghistory.action.responses.EditResponse;
-import online.hegner.mwapigen.ttrpghistory.action.responses.Page;
-import online.hegner.mwapigen.ttrpghistory.action.responses.ParseResponse;
-import online.hegner.mwapigen.ttrpghistory.action.responses.QueryResponse;
-import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
-import online.hegner.mwapigen.ttrpghistory.common.Exceptions.MissingPageException;
 import online.hegner.mwapigen.ttrpghistory.common.HttpTransport;
 import online.hegner.mwapigen.ttrpghistory.common.Retry;
 import online.hegner.mwapigen.ttrpghistory.common.RetryStrategy;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWTitle;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.PageCache;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.PageIdResolver;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
 import online.hegner.mwapigen.ttrpghistory.common.pageref.PageTitle;
 import online.hegner.mwapigen.ttrpghistory.rest.RestClient;
 import online.hegner.mwapigen.ttrpghistory.rest.RestExecutor;
-import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
-import tools.jackson.databind.JavaType;
 
-/**
- * Shared high-level MediaWiki client facade combining the Action and REST APIs.
- */
-@Slf4j
+/** Shared high-level MediaWiki client facade combining the Action and REST APIs. */
 public class MediaWikiClient implements Closeable, PageIdResolver {
-
-	@Getter
+	private static final org.slf4j.Logger log =
+			org.slf4j.LoggerFactory.getLogger(MediaWikiClient.class);
 	private final Site site;
 	private final HttpTransport transport;
 	private final ActionExecutor actionExecutor;
@@ -54,59 +28,70 @@ public class MediaWikiClient implements Closeable, PageIdResolver {
 
 	/** Creates a client with its own default HTTP connection pool. */
 	public MediaWikiClient(Site site, String oauthToken) {
-		this(site, new HttpTransport(site, oauthToken,
-			HttpTransport.defaultClient(), true, Retry.DEFAULT), new PageCache());
+		this(
+				site,
+				new HttpTransport(
+						site, oauthToken, HttpTransport.defaultClient(), true, Retry.DEFAULT),
+				new PageCache());
 	}
 
 	/** Creates a client with a custom retry strategy. */
-	public MediaWikiClient(Site site, String oauthToken,
-			RetryStrategy retryStrategy) {
-		this(site, new HttpTransport(site, oauthToken,
-			HttpTransport.defaultClient(), true, retryStrategy), new PageCache());
+	public MediaWikiClient(Site site, String oauthToken, RetryStrategy retryStrategy) {
+		this(
+				site,
+				new HttpTransport(
+						site, oauthToken, HttpTransport.defaultClient(), true, retryStrategy),
+				new PageCache());
 	}
 
 	/** Creates a client with a custom page cache. */
-	public MediaWikiClient(Site site, String oauthToken,
-			PageCache pageCache) {
-		this(site, new HttpTransport(site, oauthToken,
-			HttpTransport.defaultClient(), true, Retry.DEFAULT), pageCache);
+	public MediaWikiClient(Site site, String oauthToken, PageCache pageCache) {
+		this(
+				site,
+				new HttpTransport(
+						site, oauthToken, HttpTransport.defaultClient(), true, Retry.DEFAULT),
+				pageCache);
 	}
 
 	/**
-	 * Uses a caller-supplied HTTP client, e.g. one configured with custom
-	 * timeouts, proxy or pool settings. The supplied client is not closed by
-	 * {@link #close()}.
+	 * Uses a caller-supplied HTTP client, e.g. one configured with custom timeouts, proxy or pool
+	 * settings. The supplied client is not closed by {@link #close()}.
 	 */
-	public MediaWikiClient(Site site, String oauthToken,
-			CloseableHttpClient client) {
+	public MediaWikiClient(Site site, String oauthToken, CloseableHttpClient client) {
 		this(site, oauthToken, client, false);
 	}
 
 	/**
-	 * @param closeClient whether {@link #close()} should close the supplied
-	 *     client (use this when the client is owned by this object)
+	 * @param closeClient whether {@link #close()} should close the supplied client (use this when
+	 *	 the client is owned by this object)
 	 */
-	public MediaWikiClient(Site site, String oauthToken,
-			CloseableHttpClient client, boolean closeClient) {
-		this(site, new HttpTransport(site, oauthToken,
-			client, closeClient, Retry.DEFAULT), new PageCache());
+	public MediaWikiClient(
+			Site site, String oauthToken, CloseableHttpClient client, boolean closeClient) {
+		this(
+				site,
+				new HttpTransport(site, oauthToken, client, closeClient, Retry.DEFAULT),
+				new PageCache());
 	}
 
 	/**
-	 * @param closeClient whether {@link #close()} should close the supplied
-	 *     client
+	 * @param closeClient whether {@link #close()} should close the supplied client
 	 * @param retryStrategy retry policy used for API requests
 	 * @param pageCache cache for page id/title resolution
 	 */
-	public MediaWikiClient(Site site, String oauthToken,
-			CloseableHttpClient client, boolean closeClient,
-			RetryStrategy retryStrategy, PageCache pageCache) {
-		this(site, new HttpTransport(site, oauthToken,
-			client, closeClient, retryStrategy), pageCache);
+	public MediaWikiClient(
+			Site site,
+			String oauthToken,
+			CloseableHttpClient client,
+			boolean closeClient,
+			RetryStrategy retryStrategy,
+			PageCache pageCache) {
+		this(
+				site,
+				new HttpTransport(site, oauthToken, client, closeClient, retryStrategy),
+				pageCache);
 	}
 
-	private MediaWikiClient(Site site,
-			HttpTransport transport, PageCache pageCache) {
+	private MediaWikiClient(Site site, HttpTransport transport, PageCache pageCache) {
 		this.site = site;
 		this.transport = transport;
 		this.actionExecutor = new ActionExecutor(transport, pageCache);
@@ -129,9 +114,7 @@ public class MediaWikiClient implements Closeable, PageIdResolver {
 		actionExecutor.close();
 	}
 
-	/**
-	 * Returns the shared HTTP transport.
-	 */
+	/** Returns the shared HTTP transport. */
 	public HttpTransport transport() {
 		return transport;
 	}
@@ -148,13 +131,15 @@ public class MediaWikiClient implements Closeable, PageIdResolver {
 
 	/** {@inheritDoc} */
 	@Override
-	public @Nullable PageId resolvePageId(@Nullable PageTitle title) {
+	@Nullable
+	public PageId resolvePageId(@Nullable PageTitle title) {
 		return actionExecutor.resolvePageId(title);
 	}
 
 	/** {@inheritDoc} */
 	@Override
-	public @Nullable PageTitle resolveTitle(@Nullable PageId pageid) {
+	@Nullable
+	public PageTitle resolveTitle(@Nullable PageId pageid) {
 		return actionExecutor.resolveTitle(pageid);
 	}
 
@@ -164,103 +149,7 @@ public class MediaWikiClient implements Closeable, PageIdResolver {
 		actionExecutor.cache(title, id);
 	}
 
-	// Convenience delegates retained on the shared facade.
-	/**
-	 * Creates or normalizes a page reference for this site.
-	 */
-	public @Nullable PageTitle page(String title) {
-		return action.page(title);
-	}
-
-	/**
-	 * Creates or normalizes a page reference for this site.
-	 */
-	public @Nullable PageId page(int id) {
-		return action.page(id);
-	}
-
-	/**
-	 * Creates or normalizes a page reference for this site.
-	 */
-	public @Nullable PageRef page(@Nullable Integer id, @Nullable String title) {
-		return action.page(id, title);
-	}
-
-	/**
-	 * Creates or normalizes a page reference for this site.
-	 */
-	public @Nullable PageTitle page(@Nullable PageTitle title) {
-		return action.page(title);
-	}
-
-	/**
-	 * Creates or normalizes a page reference for this site.
-	 */
-	public @Nullable PageTitle page(@Nullable MWTitle title) {
-		return action.page(title);
-	}
-
-	/**
-	 * Creates or normalizes a page reference for this site.
-	 */
-	public @Nullable PageId page(@Nullable PageId id) {
-		return action.page(id);
-	}
-
-	/**
-	 * Fetches the raw wikitext of a page.
-	 */
-	public @Nullable String getWikitext(MWRef page) throws MissingPageException {
-		return action.getWikitext(page);
-	}
-
-	/**
-	 * Checks whether a page exists.
-	 */
-	public boolean exists(MWRef page) {
-		return action.exists(page);
-	}
-
-	/**
-	 * Queries page properties for a page.
-	 */
-	public Page getPageProperties(MWRef page, QueryPropModule... props) {
-		return action.getPageProperties(page, props);
-	}
-
-	/**
-	 * Edits a page and returns the edit response.
-	 */
-	public @Nullable EditResponse edit(MWRef page, String content, String reason) {
-		return action.edit(page, content, reason);
-	}
-
-	/**
-	 * Edits a page and returns the edit response.
-	 */
-	public @Nullable EditResponse edit(MWRef page, String content, String reason,
-			@Nullable EditContentmodel contentModel) {
-		return action.edit(page, content, reason, contentModel);
-	}
-
-	/**
-	 * Runs an Action API module and returns its typed response.
-	 */
-	public <T extends ApiResponse> @Nullable T run(Module<?> action, Class<T> type) {
-		return this.action.run(action, type);
-	}
-
-	/**
-	 * Runs an Action API module and returns its typed response.
-	 */
-	public <RESPONSE extends ApiResponse> @Nullable RESPONSE run(Module<RESPONSE> action) {
-		return this.action.run(action);
-	}
-
-	/**
-	 * Runs a module and returns both the response envelope and a mapped result.
-	 */
-	public <T> RequestResult<T> complexRun(Module<?> action, String mappedField, JavaType type) {
-		return this.action.complexRun(action, mappedField, type);
+	public Site getSite() {
+		return this.site;
 	}
 }

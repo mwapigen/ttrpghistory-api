@@ -1,32 +1,80 @@
 package online.hegner.mwapigen.ttrpghistory.rest.models.common;
 
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
 import org.jspecify.annotations.Nullable;
-import tools.jackson.databind.JsonNode;
 import online.hegner.mwapigen.ttrpghistory.common.AnyJson;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageTitle;
 
 /** Information about the wiki's license */
-@Getter
-@Setter
-@EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class License extends AnyJson {
 	/** Name of the applicable license */
-	private @Nullable String title;
+	@Nullable private String title;
 
 	/** URL of the applicable license */
-	private @Nullable String url;
+	@Nullable private String url;
+
+	/** Name of the applicable license */
+	@Nullable
+	public String getTitle() {
+		return this.title;
+	}
+
+	/** URL of the applicable license */
+	@Nullable
+	public String getUrl() {
+		return this.url;
+	}
+
+	/** Name of the applicable license */
+	public void setTitle(@Nullable String title) {
+		this.title = title;
+	}
+
+	/** URL of the applicable license */
+	public void setUrl(@Nullable String url) {
+		this.url = url;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (o == this) return true;
+		if (!(o instanceof License)) return false;
+		License other = (License) o;
+		if (!other.canEqual((Object) this)) return false;
+		if (!super.equals(o)) return false;
+		Object this$title = this.getTitle();
+		Object other$title = other.getTitle();
+		if (this$title == null ? other$title != null : !this$title.equals(other$title))
+			return false;
+		Object this$url = this.getUrl();
+		Object other$url = other.getUrl();
+		if (this$url == null ? other$url != null : !this$url.equals(other$url)) return false;
+		return true;
+	}
+
+	protected boolean canEqual(Object other) {
+		return other instanceof License;
+	}
+
+	@Override
+	public int hashCode() {
+		int PRIME = 59;
+		int result = super.hashCode();
+		Object $title = this.getTitle();
+		result = result * PRIME + ($title == null ? 43 : $title.hashCode());
+		Object $url = this.getUrl();
+		result = result * PRIME + ($url == null ? 43 : $url.hashCode());
+		return result;
+	}
+
+	@Override
+	public String toString() {
+		return "License(super="
+				+ super.toString()
+				+ ", title="
+				+ this.getTitle()
+				+ ", url="
+				+ this.getUrl()
+				+ ")";
+	}
 }

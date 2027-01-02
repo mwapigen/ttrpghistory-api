@@ -1,21 +1,14 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /**
- * Which pieces of information to get. Note that if no values are selected, the result will contain
- * the wikitext, but the output will be in a deprecated format.
+ * Which pieces of information to get.
+ *
+ * <p>Note that if no values are selected, the result will contain the wikitext, but the output will
+ * be in a deprecated format.
  */
-@Getter
-@RequiredArgsConstructor
 public enum ExpandtemplatesProp {
 	CATEGORIES("categories", Site.SET_ALL),
 	ENCODEDJSCONFIGVARS("encodedjsconfigvars", Site.SET_ALL),
@@ -84,5 +77,18 @@ public enum ExpandtemplatesProp {
 			set.add(WIKITEXT);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private ExpandtemplatesProp(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
 	}
 }

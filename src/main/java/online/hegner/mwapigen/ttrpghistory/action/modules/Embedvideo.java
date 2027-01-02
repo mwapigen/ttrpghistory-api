@@ -1,52 +1,55 @@
 package online.hegner.mwapigen.ttrpghistory.action.modules;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import lombok.NonNull;
-import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module.RequestContext;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import online.hegner.mwapigen.ttrpghistory.action.common.TokenModule;
-import online.hegner.mwapigen.ttrpghistory.action.parameters.QueryTokensType;
-import online.hegner.mwapigen.ttrpghistory.common.NS;
-import online.hegner.mwapigen.ttrpghistory.common.UserGroup;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.MWRef;
-import online.hegner.mwapigen.ttrpghistory.common.pageref.PageId;
 import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import org.jspecify.annotations.Nullable;
 import online.hegner.mwapigen.ttrpghistory.action.parameters.MainAction.MainActionModule;
 
-/** Get generated video embed code for given parameters. */
-public class Embedvideo implements Module<ApiResponse>, MainActionModule<ApiResponse> {
+/**
+ * Get generated video embed code for given parameters.
+ *
+ * <p>Extension: EmbedVideo 4.3.0
+ */
+public final class Embedvideo implements Module<ApiResponse>, MainActionModule<ApiResponse> {
 	/**
 	 * @param id The ID of the video for that service
 	 * @param service Name of the service (youtube, twitch, etc)
 	 */
-	public static Embedvideo create(@NonNull String id, @NonNull String service) {
+	public static Embedvideo create(String id, String service) {
+		if (id == null) {
+			throw new NullPointerException("id is marked non-null but is null");
+		}
+		if (service == null) {
+			throw new NullPointerException("service is marked non-null but is null");
+		}
 		return new Embedvideo(id, service);
 	}
 
-	private Embedvideo(@NonNull String id, @NonNull String service) {
+	private Embedvideo(String id, String service) {
+		if (id == null) {
+			throw new NullPointerException("id is marked non-null but is null");
+		}
+		if (service == null) {
+			throw new NullPointerException("service is marked non-null but is null");
+		}
 		this.id = id;
 		this.service = service;
 	}
 
-	private @Nullable String alignment;
-	private @Nullable String autoresize;
-	private @Nullable String container;
-	private @Nullable String description;
-	private @Nullable String dimensions;
+	@Nullable private String alignment;
+	@Nullable private String autoresize;
+	@Nullable private String container;
+	@Nullable private String description;
+	@Nullable private String dimensions;
 	private String id;
 	private String service;
-	private @Nullable String urlargs;
-	private @Nullable String valignment;
+	@Nullable private String urlargs;
+	@Nullable private String valignment;
 
 	/** Alignment of video */
 	public Embedvideo alignment(String alignment) {
@@ -55,7 +58,8 @@ public class Embedvideo implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** Alignment of video */
-	public @Nullable String getAlignment() {
+	@Nullable
+	public String getAlignment() {
 		return this.alignment;
 	}
 
@@ -66,7 +70,8 @@ public class Embedvideo implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** Auto resize video? (true or false) */
-	public @Nullable String getAutoresize() {
+	@Nullable
+	public String getAutoresize() {
 		return this.autoresize;
 	}
 
@@ -77,7 +82,8 @@ public class Embedvideo implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** Accepts frame, or leave empty */
-	public @Nullable String getContainer() {
+	@Nullable
+	public String getContainer() {
 		return this.container;
 	}
 
@@ -88,7 +94,8 @@ public class Embedvideo implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** Description of video */
-	public @Nullable String getDescription() {
+	@Nullable
+	public String getDescription() {
 		return this.description;
 	}
 
@@ -99,7 +106,8 @@ public class Embedvideo implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** Either a numeric width (100) or width by height (100x100) */
-	public @Nullable String getDimensions() {
+	@Nullable
+	public String getDimensions() {
 		return this.dimensions;
 	}
 
@@ -120,7 +128,8 @@ public class Embedvideo implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** Additional arguments to pass in the video url (for some services) */
-	public @Nullable String getUrlargs() {
+	@Nullable
+	public String getUrlargs() {
 		return this.urlargs;
 	}
 
@@ -131,7 +140,8 @@ public class Embedvideo implements Module<ApiResponse>, MainActionModule<ApiResp
 	}
 
 	/** Vertical alignment of video */
-	public @Nullable String getValignment() {
+	@Nullable
+	public String getValignment() {
 		return this.valignment;
 	}
 
@@ -269,7 +279,7 @@ public class Embedvideo implements Module<ApiResponse>, MainActionModule<ApiResp
 	private final Builder builder = new Builder();
 
 	@Override
-	public Builder builder() {
+	public Module.Builder builder() {
 		return builder;
 	}
 

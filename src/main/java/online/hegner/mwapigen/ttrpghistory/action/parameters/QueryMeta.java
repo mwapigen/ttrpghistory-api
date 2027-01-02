@@ -1,6 +1,5 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
 import online.hegner.mwapigen.ttrpghistory.action.common.Module;
 import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
@@ -8,8 +7,6 @@ import online.hegner.mwapigen.ttrpghistory.common.ApiResponse;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryAllmessages;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryAuthmanagerinfo;
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryFilerepoinfo;
@@ -22,8 +19,6 @@ import online.hegner.mwapigen.ttrpghistory.action.modules.QueryUnreadnotificatio
 import online.hegner.mwapigen.ttrpghistory.action.modules.QueryUserinfo;
 
 /** Which metadata to get. */
-@Getter
-@RequiredArgsConstructor
 public enum QueryMeta {
 	ALLMESSAGES("allmessages", QueryAllmessages.class, Site.SET_ALL),
 	AUTHMANAGERINFO("authmanagerinfo", QueryAuthmanagerinfo.class, Site.SET_ALL),
@@ -40,8 +35,18 @@ public enum QueryMeta {
 	private final Class<? extends QueryMetaModule<?>> type;
 	private final java.util.EnumSet<Site> supportedSites;
 
-	public static interface QueryMetaModule<RESPONSE extends ApiResponse>
-			extends Module<RESPONSE> {}
+	public static sealed interface QueryMetaModule<RESPONSE extends ApiResponse>
+			extends Module<RESPONSE>
+			permits QueryAllmessages,
+					QueryAuthmanagerinfo,
+					QueryFilerepoinfo,
+					QueryLanguageinfo,
+					QueryLinterstats,
+					QueryNotifications,
+					QuerySiteinfo,
+					QueryTokens,
+					QueryUnreadnotificationpages,
+					QueryUserinfo {}
 
 	public static class QueryMetaSubmodule extends Submodule<QueryMeta, QueryMetaModule<?>> {
 		public QueryMetaSubmodule(QueryMeta k, QueryMetaModule<?> v) {
@@ -135,5 +140,26 @@ public enum QueryMeta {
 			set.add(USERINFO);
 			return this;
 		}
+	}
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public Class<? extends QueryMetaModule<?>> getType() {
+		return this.type;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private QueryMeta(
+			String jsonValue,
+			Class<? extends QueryMetaModule<?>> type,
+			java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.type = type;
+		this.supportedSites = supportedSites;
 	}
 }

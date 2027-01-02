@@ -1,18 +1,8 @@
 package online.hegner.mwapigen.ttrpghistory.action.parameters;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import online.hegner.mwapigen.ttrpghistory.Site;
-import online.hegner.mwapigen.ttrpghistory.action.common.Module;
-import online.hegner.mwapigen.ttrpghistory.action.common.Submodule;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /** Content serialization format used for the input text. Only valid when used with text. */
-@Getter
-@RequiredArgsConstructor
 public enum ParseContentformat {
 	APPLICATION_JSON("application/json", Site.SET_ALL),
 	APPLICATION_OCTET_STREAM("application/octet-stream", Site.SET_ALL),
@@ -26,4 +16,17 @@ public enum ParseContentformat {
 	UNKNOWN_UNKNOWN("unknown/unknown", Site.SET_ALL);
 	private final String jsonValue;
 	private final java.util.EnumSet<Site> supportedSites;
+
+	public String getJsonValue() {
+		return this.jsonValue;
+	}
+
+	public java.util.EnumSet<Site> getSupportedSites() {
+		return this.supportedSites;
+	}
+
+	private ParseContentformat(String jsonValue, java.util.EnumSet<Site> supportedSites) {
+		this.jsonValue = jsonValue;
+		this.supportedSites = supportedSites;
+	}
 }

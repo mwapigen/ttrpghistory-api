@@ -3,14 +3,10 @@ package online.hegner.mwapigen.ttrpghistory.common.pageref;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 
-/**
- * A full page reference that carries both site-bound page id and title data.
- */
+/** A full page reference that carries both site-bound page id and title data. */
 @JsonDeserialize(as = PageRefFullImpl.class)
 @JsonSerialize(as = PageRefFullImpl.class)
-public sealed interface PageRefFull extends PageId, PageTitle
-		permits PageRefFullImpl {
-
+public sealed interface PageRefFull extends PageId, PageTitle permits PageRefFullImpl {
 	/**
 	 * Returns this full reference as a title.
 	 *
